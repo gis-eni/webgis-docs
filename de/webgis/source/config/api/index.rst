@@ -1417,8 +1417,44 @@ zusätzlich, um auch öffentliche Hosts zu sperren. ``forbidden`` schaltet benut
   ``allow-custom-services`` auf ``true`` gesetzt werden, wenn die Funktion im Viewer genutzt wird. Interne Dienste
   müssen zusätzlich in ``custom-services-allow-hosts`` eingetragen werden.
 
-.. _api-config-middleware:
+.. _api-config-security-visfilter:
 
+Darstellungsfilter (Visfilter)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. versionadded:: 8.26.4801
+
+.. seealso::
+
+   Anhang :ref:`annex-security-visfilter`.
+
+Werte aus URL-Parametern (``[url-parameter:...]``) in Darstellungsfiltern werden serverseitig geprüft, bevor sie in die
+SQL-WHERE-Klausel eingesetzt werden:
+
+.. code-block:: xml
+
+  <section name="security">
+      <add key="visfilter-value-validation" value="strict" />
+  </section>
+
+.. list-table::
+   :widths: 30 70
+   :header-rows: 1
+
+   * - **Attribut**
+     - **Beschreibung**
+   * - ``visfilter-value-validation``
+     - ``strict`` (Standard): Werte innerhalb von ``'...'`` werden maskiert, Werte außerhalb von Anführungszeichen dürfen nur
+       Buchstaben, Ziffern und ``_ . , : -`` enthalten. Die fertige Klausel darf kein ``;``, ``--`` oder keine Kommentare
+       enthalten und muss ausgewogene Klammern/Anführungszeichen haben.
+       ``legacy``: früheres, ungeprüftes Einsetzen (nur als Übergangslösung; der Security-Bericht bewertet das als Abweichung).
+
+.. important::
+
+  Parameterwerte ohne Anführungszeichen mit Leerzeichen, Klammern, ``=``, ``%`` oder ``/`` sowie Filter-Vorlagen mit
+  Kommentaren oder ``;`` werden nach dem Update abgelehnt. Vorlage bzw. Wert anpassen oder übergangsweise ``legacy`` setzen.
+
+.. _api-config-middleware:
 Middleware
 ----------
 

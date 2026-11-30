@@ -1404,6 +1404,43 @@ in addition, to block public hosts as well. ``forbidden`` still disables custom 
   must be set to ``true`` if the feature is used in the viewer. Internal services must additionally be added to
   ``custom-services-allow-hosts``.
 
+.. _api-config-security-visfilter:
+
+Presentation filters (visfilter)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. versionadded:: 8.26.4801
+
+.. seealso::
+
+   Annex :ref:`annex-security-visfilter`.
+
+Values from URL parameters (``[url-parameter:...]``) in presentation filters are validated on the server before they are
+inserted into the SQL WHERE clause:
+
+.. code-block:: xml
+
+  <section name="security">
+      <add key="visfilter-value-validation" value="strict" />
+  </section>
+
+.. list-table::
+   :widths: 30 70
+   :header-rows: 1
+
+   * - **Attribute**
+     - **Description**
+   * - ``visfilter-value-validation``
+     - ``strict`` (default): values inside ``'...'`` are escaped, values outside quotes may only contain letters, digits and
+       ``_ . , : -``. The resulting clause must not contain ``;``, ``--`` or comments and must have balanced
+       parentheses/quotes.
+       ``legacy``: previous unvalidated insertion (only as a temporary workaround; the security report rates this as a deviation).
+
+.. important::
+
+  Parameter values without quotes containing spaces, parentheses, ``=``, ``%`` or ``/`` as well as filter templates with
+  comments or ``;`` are rejected after the update. Adjust the template or value, or temporarily set ``legacy``.
+
 .. _api-config-middleware:
 
 Middleware

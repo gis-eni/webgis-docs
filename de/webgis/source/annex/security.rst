@@ -257,6 +257,31 @@ Fehlermeldungen geben keine Details über das Ziel preis (z. B. ob ein Host erre
    öffentliche Hosts erreichen. Bisher waren alle Hosts außer ``localhost``/``127.0.*`` erlaubt, sofern keine Blacklist
    gesetzt war.
 
+.. _annex-security-visfilter:
+
+Darstellungsfilter (Visfilter)
+------------------------------
+
+Darstellungsfilter (Visfilter) setzen Werte aus URL-Parametern (``[url-parameter:...]``) in SQL-WHERE-Klauseln ein. Ohne
+Prüfung könnte ein Angreifer die Klausel über den Parameterwert verlassen (z. B. ``') OR 1=1 --``) und damit
+Locked-Filter (Row-Level-Einschränkungen) aushebeln.
+
+Seit 8.26.4801 wird das serverseitig geprüft (Key ``security:visfilter-value-validation`` der ``api.config``,
+:ref:`Details <api-config-security-visfilter>`):
+
+- ``strict`` (Standard): Werte innerhalb von ``'...'`` werden maskiert (``'`` wird zu ``''``), Steuerzeichen und ``\``
+  werden abgelehnt. Werte außerhalb von Anführungszeichen dürfen nur Buchstaben, Ziffern und ``_ . , : -`` enthalten.
+  Die fertige Klausel darf kein ``;``, ``--``, ``/*`` oder ``*/`` (außerhalb von Zeichenketten) enthalten und muss
+  ausgewogene Anführungszeichen und Klammern haben. Der Locked-Filter wird immer als ``(filter) and (zusatz)`` geklammert.
+- ``legacy``: stellt das frühere, ungeprüfte Einsetzen wieder her (nur die Klammerung bleibt). Nur als
+  Übergangslösung verwenden.
+
+.. versionadded:: 8.26.4801
+
+   Mögliche Auswirkung auf bestehende Konfigurationen: Parameterwerte ohne Anführungszeichen mit Leerzeichen, Klammern,
+   ``=``, ``%`` oder ``/`` sowie Templates mit Kommentaren, ``;`` oder bewusst unausgewogenen Klammern/Anführungszeichen
+   werden abgelehnt. Der :ref:`Security-Bericht <annex-security-report>` bewertet ``legacy`` als Abweichung.
+
 .. _annex-security-datalinq:
 
 DataLinq-Code-Bearbeitung
@@ -657,6 +682,12 @@ Empfehlungen gelten für Standardinstallationen. Dort, wo nicht anders angegeben
      - Niedrig
      - Bei freigeschalteten Diensten setzen empfohlen
      - Optional
+   * - :ref:`security:visfilter-value-validation <annex-security-visfilter>`
+     - api.config
+     - Kompatibilitäts-Opt-out
+     - Hoch
+     - ``strict`` (nie ``legacy``)
+     - ``strict``
    * - :ref:`datalinq:allow-code-editing <annex-security-datalinq>`
      - api.config
      - Feature-Freischaltung
