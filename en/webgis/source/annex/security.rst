@@ -164,6 +164,10 @@ Cookies in the old format are no longer accepted; users have to sign in once aga
 the update. As a transition, ``security:accept-legacy-auth-cookie`` in ``portal.config`` can be set to ``true``
 (:ref:`details <portal-config-security>`). With several portal instances (cluster), all instances should be updated at the same time.
 
+The login cookies of the **API** and the **CMS** are encrypted with an authenticated algorithm (AES-GCM) and cannot be
+tampered with. Cookies in the old format are not accepted (there is no transition setting); users have to sign in once again
+after the update. With several API or CMS instances (cluster), all instances should be updated at the same time.
+
 .. _annex-security-redirects:
 
 Redirects after login
@@ -231,21 +235,54 @@ services to the map via a URL (optionally with user and password). The API reque
 any host the API can reach can be accessed this way, including internal systems (SSRF). Hiding the input form in the viewer
 alone does not protect, because the API endpoint can still be called.
 
-The server-side restriction is ``security-add-custom-services-host-blacklist`` in the ``api.config``:
+Therefore the feature must be enabled on the server (section ``security`` of the ``api.config``,
+:ref:`details <api-config-security-custom-services>`):
 
-- Comma-separated list of regular expressions that are checked against the host name of the service URL, e.g.
-  ``^127\.0\..*,^10\..*,^192\.168\..*,.*\.intern\.domain\.at$``.
-- The entry ``forbidden`` blocks all hosts; custom services are disabled.
-- Without an entry, all ``http``/``https`` hosts are allowed (except ``localhost``/``127.0.*``).
+- ``allow-custom-services``: default ``false``, the API rejects custom services. With ``true``, the host of the service
+  URL must resolve to public addresses; ``localhost``, private, loopback and link-local addresses are rejected.
+- ``custom-services-allow-hosts``: hosts that are allowed without this check (e.g. internal map servers). Only enter
+  concrete host names or ``*.domain``, never ``*``.
+- ``security-add-custom-services-host-blacklist`` (outside the section ``security``): comma-separated list of regular
+  expressions checked against the host name, to additionally block public hosts. ``forbidden`` blocks all hosts.
 
-For internet applications ``forbidden`` is recommended. A blacklist only protects partially, because it can never cover all
-internal hosts completely. The :ref:`security report <annex-security-report>` rates ``forbidden`` as OK, a blacklist as
-medium and a missing entry as high risk.
+Error messages do not reveal any details about the target (e.g. whether a host is reachable). The
+:ref:`security report <annex-security-report>` rates enabling the feature on the internet as a hint,
+``custom-services-allow-hosts`` with entries on the internet as medium and with ``*`` as high risk.
 
 .. versionadded:: 8.26.4601
 
    Rating in the security report. The connection data of custom services (incl. user and password) is encrypted with
    authenticated encryption in saved maps.
+
+.. versionchanged:: 8.26.4801
+
+   Custom services must be enabled with ``allow-custom-services`` and may only reach public hosts by default.
+   Previously, all hosts except ``localhost``/``127.0.*`` were allowed unless a blacklist was set.
+
+.. _annex-security-visfilter:
+
+Presentation filters (visfilter)
+--------------------------------
+
+Presentation filters (visfilters) insert values from URL parameters (``[url-parameter:...]``) into SQL WHERE clauses.
+Without validation, an attacker could break out of the clause via the parameter value (e.g. ``') OR 1=1 --``) and thereby
+bypass locked filters (row-level restrictions).
+
+Since 8.26.4801 this is validated on the server (key ``security:visfilter-value-validation`` of the ``api.config``,
+:ref:`details <api-config-security-visfilter>`):
+
+- ``strict`` (default): values inside ``'...'`` are escaped (``'`` becomes ``''``), control characters and ``\`` are
+  rejected. Values outside quotes may only contain letters, digits and ``_ . , : -``. The resulting clause must not
+  contain ``;``, ``--``, ``/*`` or ``*/`` (outside of strings) and must have balanced quotes and parentheses. The locked
+  filter is always wrapped as ``(filter) and (addition)``.
+- ``legacy``: restores the previous unvalidated insertion (only the parenthesizing remains). Use only as a temporary
+  workaround.
+
+.. versionadded:: 8.26.4801
+
+   Possible impact on existing configurations: parameter values without quotes containing spaces, parentheses, ``=``,
+   ``%`` or ``/``, as well as templates with comments, ``;`` or intentionally unbalanced parentheses/quotes are
+   rejected. The :ref:`security report <annex-security-report>` rates ``legacy`` as a deviation.
 
 .. _annex-security-datalinq:
 
@@ -316,6 +353,15 @@ the endpoint is only reachable with valid credentials
 - ``secure-endpoint-basicauth-username`` and ``secure-endpoint-basicauth-password``: credentials for HTTP Basic Authentication.
 
 In publicly accessible instances these keys must be set; in the intranet it is recommended.
+
+.. versionchanged:: 8.26.4801
+
+   Endpoints that require credentials (e.g. ``diagnostic`` and the cache endpoints ``list`` and ``collect``) deny access (``401``)
+   as long as no credentials are configured. Previously an empty password was sufficient in this case (no ``pwd`` parameter, or
+   Basic authentication with empty credentials). **Important:** these endpoints are therefore only reachable after the keys
+   above have been set. The ``cache/clear`` endpoints remain open when no credentials are configured. Credentials are also
+   compared in constant time. Only a direct request without proxy headers (``X-Forwarded-*``, ``X-Real-IP``, ``Forwarded``)
+   counts as "local" (``localhost``, e.g. for ``Setup`` and the security report).
 
 .. _annex-security-proxy:
 
@@ -630,12 +676,30 @@ recommendations apply to standard installations. Where not stated otherwise, the
      - Low
      - ``5`` or fewer
      - ``5``
-   * - :ref:`security-add-custom-services-host-blacklist <annex-security-custom-services>`
+   * - :ref:`security:allow-custom-services <api-config-security-custom-services>`
      - api.config
      - Feature enablement
      - High
-     - ``forbidden`` (no custom services); a blacklist is rated as medium risk
-     - Blacklist with internal hosts/networks recommended
+     - ``false`` (no custom services)
+     - ``false``; ``true`` only if the feature is needed in the viewer
+   * - :ref:`security:custom-services-allow-hosts <api-config-security-custom-services>`
+     - api.config
+     - Compatibility opt-out
+     - High
+     - Empty (public hosts only); never ``*``
+     - Only concrete internal host names, no broad patterns
+   * - :ref:`security-add-custom-services-host-blacklist <annex-security-custom-services>`
+     - api.config
+     - Fine-tuning
+     - Low
+     - Recommended if custom services are enabled
+     - Optional
+   * - :ref:`security:visfilter-value-validation <annex-security-visfilter>`
+     - api.config
+     - Compatibility opt-out
+     - High
+     - ``strict`` (never ``legacy``)
+     - ``strict``
    * - :ref:`datalinq:allow-code-editing <annex-security-datalinq>`
      - api.config
      - Feature enablement
