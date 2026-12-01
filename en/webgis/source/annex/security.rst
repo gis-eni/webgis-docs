@@ -350,6 +350,15 @@ the endpoint is only reachable with valid credentials
 
 In publicly accessible instances these keys must be set; in the intranet it is recommended.
 
+.. versionchanged:: 8.26.4801
+
+   Endpoints that require credentials (e.g. ``diagnostic`` and the cache endpoints ``list`` and ``collect``) deny access (``401``)
+   as long as no credentials are configured. Previously an empty password was sufficient in this case (no ``pwd`` parameter, or
+   Basic authentication with empty credentials). **Important:** these endpoints are therefore only reachable after the keys
+   above have been set. The ``cache/clear`` endpoints remain open when no credentials are configured. Credentials are also
+   compared in constant time. Only a direct request without proxy headers (``X-Forwarded-*``, ``X-Real-IP``, ``Forwarded``)
+   counts as "local" (``localhost``, e.g. for ``Setup`` and the security report).
+
 .. _annex-security-proxy:
 
 Reverse proxy and client IP

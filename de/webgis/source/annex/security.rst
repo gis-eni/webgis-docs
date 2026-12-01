@@ -351,6 +351,15 @@ hinterlegt sind, ist der Endpunkt nur noch mit gültigen Credentials erreichbar
 
 In öffentlich zugänglichen Instanzen müssen diese Schlüssel gesetzt werden; im Intranet wird es empfohlen.
 
+.. versionchanged:: 8.26.4801
+
+   Endpunkte, die Zugangsdaten verlangen (z. B. ``diagnostic`` sowie die Cache-Endpunkte ``list`` und ``collect``), verweigern den
+   Zugriff (``401``), solange keine Zugangsdaten konfiguriert sind. Zuvor genügte in diesem Fall ein leeres Passwort
+   (kein ``pwd``-Parameter bzw. Basic-Authentication mit leeren Zugangsdaten). **Wichtig:** Diese Endpunkte sind daher erst nach
+   dem Setzen der oben genannten Schlüssel erreichbar. Die Endpunkte ``cache/clear`` bleiben ohne konfigurierte Zugangsdaten
+   weiterhin offen. Die Prüfung der Zugangsdaten erfolgt zudem in konstanter Zeit. Als "lokal" (``localhost``, z. B. für ``Setup``
+   und den Security-Bericht) gilt nur noch eine direkte Anfrage ohne Proxy-Header (``X-Forwarded-*``, ``X-Real-IP``, ``Forwarded``).
+
 .. _annex-security-proxy:
 
 Reverse Proxy und Client-IP
