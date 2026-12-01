@@ -378,22 +378,87 @@ Among other things, this impairs the IP throttling of the login (:ref:`details <
   actually used, no broad networks.
 - ``use-x-forwarded-headers-logging``: logs the headers (for troubleshooting only).
 
+.. _annex-security-portal:
+
+Portal: embedding, header authentication and page content
+---------------------------------------------------------
+
+Some keys of ``portal.config`` open the portal for additional scenarios and should only be set deliberately:
+
+- ``security_allow_iframe_embedding``: suppresses the ``X-Frame-Options`` header, so the portal can be embedded in foreign pages
+  (clickjacking). Do not use on the internet; on the intranet only if embedding is required.
+- ``header-authentication:use``: user and roles are taken from HTTP headers
+  (:doc:`details </config/authentication/header-auth>`). This is only safe if the portal is reachable exclusively through a
+  reverse proxy that sets or overwrites these headers itself. Do not use on the internet.
+- ``allow-subscriber-user-access-page-settings``: authorized subscribers may edit the content of portal pages
+  (:ref:`details <portal-config-security>`). Only relevant if the subscriber login is enabled.
+
+.. _annex-security-legacy:
+
+Removed keys
+------------
+
+The key ``ImpersonateUser`` (``api.config`` and ``portal.config``) is no longer evaluated. A remaining value, however, contains a
+plain text password and should be removed from the configuration. The security report shows it as a deviation as long as it
+is set.
+
+.. versionchanged:: 8.26.4901
+
+   ``ImpersonateUser`` is ignored.
+
 .. _annex-security-report:
 
 Security report
 ---------------
 
-The API contains a page that rates the security-relevant keys of ``api.config``: ``/SecurityReport``
+The API contains a page that rates the security-relevant keys: ``/SecurityReport``
 (a *Security-Bericht* tile in the subscriber admin; the page itself is currently German only). For each key the page shows the current value (secrets and
 connection strings only as *set* / *not set*), the default, category and risk, and a rating for internet and intranet
-installations side by side. The rating corresponds to the table :ref:`annex-security-keys`. Below the table all
+installations. The rating corresponds to the table :ref:`annex-security-keys`. Below the table all
 subscribers are listed with their 2FA status (user names only); administrators without 2FA are marked red.
+
+The keys are grouped by topic (e.g. *Anmeldung & Registrierung*, *Sitzungen & Cookies*, *Admin-Endpoints*,
+*Externe Inhalte*, *Altlasten*). Each group shows the highest risk of its keys and the worst rating;
+groups with deviations are expanded.
 
 The page is independent of the subscriber login, so it is also available if the login (``allow-subscriber-login``) is disabled.
 Access works like for the :ref:`secured endpoints <annex-security-endpoints>` with their credentials
 (``secure-endpoint-url-password`` as parameter ``pwd``, Basic authentication or bearer token). If no credentials are
 configured, the page is only reachable directly on the server (``localhost``, without proxy). When the API starts, the
 deviations with high and medium risk are additionally written to the log (category ``WebGIS.Security.Audit``).
+
+**Installation profile**
+
+With ``security:instance-profile`` (``internet`` or ``intranet``) in ``api.config`` or ``portal.config`` each instance states
+how it is operated (:ref:`api.config <api-config-security>`, :ref:`portal.config <portal-config-security>`). The report then
+only shows the rating for this profile, and the startup log only considers this profile. Without an entry both ratings are
+shown side by side.
+
+**Portal and further instances**
+
+In addition, the report shows the rating of the ``portal.config`` of the own portal (``portal-internal-url`` or ``portal-url``)
+and of further WebGIS API or portal instances entered in ``security:report-instances`` of ``api.config``
+(:ref:`details <api-config-security>`). This way, for example, a local API can show the reports of the staging and production
+instances on which the login is disabled.
+
+The data is loaded via the endpoint ``securityreport/data`` of the respective instance:
+
+- The endpoint is protected like the :ref:`secured endpoints <annex-security-endpoints>` (``pwd``, Basic authentication
+  or bearer token) and denies access as long as no credentials are configured.
+- The requesting API authenticates with a short-lived bearer token (1 minute). The response is encrypted.
+- Both only work if the instances use **the same crypto keys** (``shared-crypto-keys-path`` or a shared
+  ``key.config``). Otherwise the report shows an error message for the instance.
+- If an instance does not respond within 10 seconds or its version is too old (``404``), a hint is shown as well.
+
+.. warning::
+
+   The API sends a valid admin token to every configured URL. Therefore only **own, trusted** instances may be entered in
+   ``security:report-instances``, preferably with ``https``.
+
+.. versionchanged:: 8.26.4901
+
+   Grouping with group risk, installation profile (``security:instance-profile``), rating of the portal and further
+   instances (``security:report-instances``) via the endpoint ``securityreport/data``.
 
 .. _annex-security-keys:
 
@@ -754,3 +819,27 @@ recommendations apply to standard installations. Where not stated otherwise, the
      - Info
      - ``false`` (for troubleshooting only)
      - ``false`` (for troubleshooting only)
+   * - :ref:`allow-subscriber-user-access-page-settings <annex-security-portal>`
+     - portal.config
+     - Feature enablement
+     - Medium
+     - ``false``; ``true`` only if subscribers should edit portal pages
+     - Same as internet
+   * - :ref:`security_allow_iframe_embedding <annex-security-portal>`
+     - portal.config
+     - Compatibility opt-out
+     - Medium
+     - ``false``
+     - ``false``; ``true`` only if the portal must be embedded
+   * - :ref:`header-authentication:use <annex-security-portal>`
+     - portal.config
+     - Feature enablement
+     - High
+     - ``false``
+     - ``true`` only behind a reverse proxy that sets the headers itself
+   * - :ref:`ImpersonateUser <annex-security-legacy>`
+     - api.config, portal.config
+     - Fine-tuning
+     - Medium
+     - Remove (ignored)
+     - Remove (ignored)

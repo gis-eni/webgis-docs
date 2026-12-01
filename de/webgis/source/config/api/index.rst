@@ -1199,6 +1199,10 @@ Security
 
       <!-- default: false. true disables the validation of TLS server certificates for outbound connections (not recommended) -->
       <add key="allow-untrusted-server-certificates" value="false" />
+
+      <!-- optional: security report -->
+      <add key="instance-profile" value="internet" />  <!-- internet | intranet -->
+      <add key="report-instances" value="Staging API|https://staging.example.com/api, Staging Portal|https://staging.example.com/portal" />
   </section>
 
 Für spezielle Szenarien, z. B. wenn die WebGIS API ausschließlich als **Backend für eine andere Anwendung**
@@ -1224,6 +1228,24 @@ Weiters können hier auch **Zugangsdaten** für geschützte Endpunkte (z. B. zum
   Veröffentlicht man das CMS über einen CMS Upload (siehe Abschnitt ``CMS Upload``), sind zusätzliche Sicherheitsmaßnahmen erforderlich (Client, Secret), um unbefugten Zugriff zu verhindern.
   Nach einem Upload erfolgt automatisch ein neu Laden des Caches, ein Aurfug von ``cache/clear`` ist in diesem Fall nicht notwendig. Trotzdem sollten der Endpunkt in öffentlich 
   zugänglichen Instanzen unbedingt geschützt werden, um Missbrauch zu verhindern.
+
+Für den :ref:`Security-Bericht <annex-security-report>` gibt es folgende Schlüssel:
+
+* **``instance-profile``**: ``internet`` oder ``intranet``. Gibt an, wie die Instanz betrieben wird. Der Security-Bericht und das
+  Startup-Log zeigen dann nur die Bewertung für dieses Profil. Ohne Eintrag werden beide Bewertungen angezeigt.
+* **``report-instances``**: weitere WebGIS-API- oder Portal-Instanzen, deren Bewertung im Security-Bericht dieser API angezeigt wird.
+  Mehrere Einträge werden mit Komma getrennt, jeder Eintrag hat die Form ``Name|URL`` (der Name ist optional), z. B.
+  ``Staging API|https://staging.example.com/api, Staging Portal|https://staging.example.com/portal, Produktion API|https://www.example.com/api``.
+  Die Instanzen müssen dieselben Crypto-Keys verwenden und die Zugangsdaten für gesicherte Endpunkte gesetzt haben.
+
+.. warning::
+
+   Die API sendet an jede URL in ``report-instances`` ein kurzlebiges Admin-Token. Nur eigene, vertrauenswürdige Instanzen
+   eintragen, möglichst mit ``https``.
+
+.. versionadded:: 8.26.4901
+
+   ``instance-profile`` und ``report-instances``.
 
 .. _api-config-security-untrusted-certificates:
 

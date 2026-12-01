@@ -1186,6 +1186,10 @@ Security
 
       <!-- default: false. true disables the validation of TLS server certificates for outbound connections (not recommended) -->
       <add key="allow-untrusted-server-certificates" value="false" />
+
+      <!-- optional: security report -->
+      <add key="instance-profile" value="internet" />  <!-- internet | intranet -->
+      <add key="report-instances" value="Staging API|https://staging.example.com/api, Staging Portal|https://staging.example.com/portal" />
   </section>
 
 For special scenarios, e.g. when the WebGIS API serves exclusively as a **backend for another application**
@@ -1211,6 +1215,24 @@ Furthermore, **credentials** for protected endpoints (e.g. for **clearing the ca
   If you publish the CMS via a CMS upload (see section ``CMS Upload``), additional security measures are required (client, secret) to prevent unauthorized access.
   After an upload, the cache is automatically reloaded, so calling ``cache/clear`` is not necessary in this case. Nevertheless, the endpoint should absolutely
   be protected in publicly accessible instances, to prevent misuse.
+
+The following keys are used for the :ref:`security report <annex-security-report>`:
+
+* **``instance-profile``**: ``internet`` or ``intranet``. States how the instance is operated. The security report and the
+  startup log then only show the rating for this profile. Without an entry both ratings are shown.
+* **``report-instances``**: further WebGIS API or portal instances whose rating is shown in the security report of this API.
+  Multiple entries are separated by commas, each entry has the form ``Name|URL`` (the name is optional), e.g.
+  ``Staging API|https://staging.example.com/api, Staging Portal|https://staging.example.com/portal, Production API|https://www.example.com/api``.
+  The instances must use the same crypto keys and have the credentials for secured endpoints configured.
+
+.. warning::
+
+   The API sends a short-lived admin token to every URL in ``report-instances``. Only enter own, trusted instances,
+   preferably with ``https``.
+
+.. versionadded:: 8.26.4901
+
+   ``instance-profile`` and ``report-instances``.
 
 .. _api-config-security-untrusted-certificates:
 
