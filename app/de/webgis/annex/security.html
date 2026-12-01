@@ -478,18 +478,71 @@ verwendeten Proxies eintragen, keine breiten Netze.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">use-x-forwarded-headers-logging</span></code>: protokolliert die Header (nur zur Fehlersuche).</p></li>
 </ul>
 </section>
+<section id="portal-einbettung-header-authentifizierung-und-seiteninhalte">
+<span id="annex-security-portal"></span><h2>Portal: Einbettung, Header-Authentifizierung und Seiteninhalte<a class="headerlink" href="#portal-einbettung-header-authentifizierung-und-seiteninhalte" title="Link to this heading">¶</a></h2>
+<p>Einige Schlüssel der <code class="docutils literal notranslate"><span class="pre">portal.config</span></code> öffnen das Portal für zusätzliche Szenarien und sollten nur bewusst gesetzt werden:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">security_allow_iframe_embedding</span></code>: unterdrückt den Header <code class="docutils literal notranslate"><span class="pre">X-Frame-Options</span></code>, das Portal kann dann in fremde Seiten
+eingebettet werden (Clickjacking). Im Internet nicht verwenden, im Intranet nur, wenn die Einbettung benötigt wird.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">header-authentication:use</span></code>: Benutzer und Rollen werden aus HTTP-Headern übernommen
+(<a class="reference internal" href="../config/authentication/header-auth.html"><span class="doc">Details</span></a>). Das ist nur sicher, wenn ausschließlich ein Reverse Proxy das Portal
+erreicht und diese Header selbst setzt bzw. überschreibt. Im Internet nicht verwenden.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">allow-subscriber-user-access-page-settings</span></code>: autorisierte Subscriber dürfen Inhalte von Portalseiten bearbeiten
+(<a class="reference internal" href="../config/portal/index.html#portal-config-security"><span class="std std-ref">Details</span></a>). Nur relevant, wenn die Subscriber-Anmeldung aktiv ist.</p></li>
+</ul>
+</section>
+<section id="entfernte-schlussel">
+<span id="annex-security-legacy"></span><h2>Entfernte Schlüssel<a class="headerlink" href="#entfernte-schlussel" title="Link to this heading">¶</a></h2>
+<p>Der Schlüssel <code class="docutils literal notranslate"><span class="pre">ImpersonateUser</span></code> (<code class="docutils literal notranslate"><span class="pre">api.config</span></code> und <code class="docutils literal notranslate"><span class="pre">portal.config</span></code>) wird nicht mehr ausgewertet. Ein noch vorhandener Wert
+enthält aber ein Passwort im Klartext und sollte aus der Konfiguration entfernt werden. Der Security-Bericht zeigt ihn als
+Abweichung, solange er gesetzt ist.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Geändert in Version 8.26.4901: </span><code class="docutils literal notranslate"><span class="pre">ImpersonateUser</span></code> wird ignoriert.</p>
+</div>
+</section>
 <section id="security-bericht">
 <span id="annex-security-report"></span><h2>Security-Bericht<a class="headerlink" href="#security-bericht" title="Link to this heading">¶</a></h2>
-<p>Die API enthält eine Seite, die die sicherheitsrelevanten Schlüssel der <code class="docutils literal notranslate"><span class="pre">api.config</span></code> bewertet: <code class="docutils literal notranslate"><span class="pre">/SecurityReport</span></code>
+<p>Die API enthält eine Seite, die die sicherheitsrelevanten Schlüssel bewertet: <code class="docutils literal notranslate"><span class="pre">/SecurityReport</span></code>
 (im Subscriber-Admin als Kachel <em>Security-Bericht</em>). Die Seite zeigt je Schlüssel den aktuellen Wert (Geheimnisse und Connection-Strings
 nur als <em>gesetzt</em> / <em>nicht gesetzt</em>), den Standardwert, Kategorie und Risiko sowie eine Bewertung für Internet- und
-Intranet-Installationen nebeneinander. Die Bewertung entspricht der Tabelle <a class="reference internal" href="#annex-security-keys"><span class="std std-ref">Übersicht aller sicherheitsrelevanten Schlüssel</span></a>. Unterhalb der Tabelle
+Intranet-Installationen. Die Bewertung entspricht der Tabelle <a class="reference internal" href="#annex-security-keys"><span class="std std-ref">Übersicht aller sicherheitsrelevanten Schlüssel</span></a>. Unterhalb der Tabelle
 werden alle Subscriber mit ihrem 2FA-Status aufgelistet (nur Benutzernamen); Administratoren ohne 2FA sind rot markiert.</p>
+<p>Die Schlüssel sind nach Themen gruppiert (z. B. <em>Anmeldung &amp; Registrierung</em>, <em>Sitzungen &amp; Cookies</em>, <em>Admin-Endpoints</em>,
+<em>Externe Inhalte</em>, <em>Altlasten</em>). Jede Gruppe zeigt das höchste Risiko ihrer Schlüssel sowie die schlechteste Bewertung;
+Gruppen mit Abweichungen sind aufgeklappt.</p>
 <p>Die Seite ist unabhängig vom Subscriber-Login, damit sie auch bei deaktivierter Anmeldung (<code class="docutils literal notranslate"><span class="pre">allow-subscriber-login</span></code>) verfügbar ist.
 Der Zugriff erfolgt wie bei den <a class="reference internal" href="#annex-security-endpoints"><span class="std std-ref">gesicherten Endpunkten</span></a> mit den Zugangsdaten
 (<code class="docutils literal notranslate"><span class="pre">secure-endpoint-url-password</span></code> als Parameter <code class="docutils literal notranslate"><span class="pre">pwd</span></code>, Basic Authentication oder Bearer-Token). Sind keine Zugangsdaten
 konfiguriert, ist die Seite nur direkt am Server (<code class="docutils literal notranslate"><span class="pre">localhost</span></code>, ohne Proxy) erreichbar. Beim Start der API werden die
 Abweichungen mit hohem und mittlerem Risiko zusätzlich in das Log (Kategorie <code class="docutils literal notranslate"><span class="pre">WebGIS.Security.Audit</span></code>) geschrieben.</p>
+<p><strong>Installationsprofil</strong></p>
+<p>Mit <code class="docutils literal notranslate"><span class="pre">security:instance-profile</span></code> (<code class="docutils literal notranslate"><span class="pre">internet</span></code> oder <code class="docutils literal notranslate"><span class="pre">intranet</span></code>) in der <code class="docutils literal notranslate"><span class="pre">api.config</span></code> bzw. <code class="docutils literal notranslate"><span class="pre">portal.config</span></code> gibt jede Instanz
+an, wie sie betrieben wird (<a class="reference internal" href="../config/api/index.html#api-config-security"><span class="std std-ref">api.config</span></a>, <a class="reference internal" href="../config/portal/index.html#portal-config-security"><span class="std std-ref">portal.config</span></a>). Der Bericht
+zeigt dann nur die Bewertung für dieses Profil, das Startup-Log berücksichtigt nur dieses Profil. Ohne Eintrag werden beide
+Bewertungen nebeneinander angezeigt.</p>
+<p><strong>Portal und weitere Instanzen</strong></p>
+<p>Zusätzlich zeigt der Bericht die Bewertung der <code class="docutils literal notranslate"><span class="pre">portal.config</span></code> des eigenen Portals (<code class="docutils literal notranslate"><span class="pre">portal-internal-url</span></code> bzw. <code class="docutils literal notranslate"><span class="pre">portal-url</span></code>)
+sowie weiterer WebGIS-API- oder Portal-Instanzen, die in <code class="docutils literal notranslate"><span class="pre">security:report-instances</span></code> der <code class="docutils literal notranslate"><span class="pre">api.config</span></code> eingetragen sind
+(<a class="reference internal" href="../config/api/index.html#api-config-security"><span class="std std-ref">Details</span></a>). So kann z. B. eine lokale API die Berichte der Staging- und Produktionsinstanzen anzeigen,
+auf denen die Anmeldung abgeschaltet ist.</p>
+<p>Die Daten werden über den Endpunkt <code class="docutils literal notranslate"><span class="pre">securityreport/data</span></code> der jeweiligen Instanz geladen:</p>
+<ul class="simple">
+<li><p>Der Endpunkt ist wie die <a class="reference internal" href="#annex-security-endpoints"><span class="std std-ref">gesicherten Endpunkte</span></a> geschützt (<code class="docutils literal notranslate"><span class="pre">pwd</span></code>, Basic Authentication
+oder Bearer-Token) und verweigert den Zugriff, solange keine Zugangsdaten konfiguriert sind.</p></li>
+<li><p>Die abrufende API authentifiziert sich mit einem kurzlebigen Bearer-Token (1 Minute). Die Antwort ist verschlüsselt.</p></li>
+<li><p>Beides funktioniert nur, wenn die Instanzen <strong>dieselben Crypto-Keys</strong> verwenden (<code class="docutils literal notranslate"><span class="pre">shared-crypto-keys-path</span></code> bzw. gemeinsame
+<code class="docutils literal notranslate"><span class="pre">key.config</span></code>). Andernfalls zeigt der Bericht für die Instanz eine Fehlermeldung.</p></li>
+<li><p>Antwortet eine Instanz nicht innerhalb von 10 Sekunden oder ist ihre Version zu alt (<code class="docutils literal notranslate"><span class="pre">404</span></code>), wird ebenfalls ein Hinweis angezeigt.</p></li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Warnung</p>
+<p>Die API sendet an jede eingetragene URL ein gültiges Admin-Token. In <code class="docutils literal notranslate"><span class="pre">security:report-instances</span></code> dürfen daher nur
+<strong>eigene, vertrauenswürdige</strong> Instanzen eingetragen werden, möglichst mit <code class="docutils literal notranslate"><span class="pre">https</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Geändert in Version 8.26.4901: </span>Gruppierung mit Gruppenrisiko, Installationsprofil (<code class="docutils literal notranslate"><span class="pre">security:instance-profile</span></code>), Bewertung des Portals und weiterer
+Instanzen (<code class="docutils literal notranslate"><span class="pre">security:report-instances</span></code>) über den Endpunkt <code class="docutils literal notranslate"><span class="pre">securityreport/data</span></code>.</p>
+</div>
 </section>
 <section id="ubersicht-aller-sicherheitsrelevanten-schlussel">
 <span id="annex-security-keys"></span><h2>Übersicht aller sicherheitsrelevanten Schlüssel<a class="headerlink" href="#ubersicht-aller-sicherheitsrelevanten-schlussel" title="Link to this heading">¶</a></h2>
@@ -915,6 +968,34 @@ Empfehlungen gelten für Standardinstallationen. Dort, wo nicht anders angegeben
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code> (nur zur Fehlersuche)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code> (nur zur Fehlersuche)</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#annex-security-portal"><span class="std std-ref">allow-subscriber-user-access-page-settings</span></a></p></td>
+<td><p>portal.config</p></td>
+<td><p>Feature-Freischaltung</p></td>
+<td><p>Mittel</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code>; <code class="docutils literal notranslate"><span class="pre">true</span></code> nur, wenn Subscriber Portalseiten bearbeiten sollen</p></td>
+<td><p>Wie Internet</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#annex-security-portal"><span class="std std-ref">security_allow_iframe_embedding</span></a></p></td>
+<td><p>portal.config</p></td>
+<td><p>Kompatibilitäts-Opt-out</p></td>
+<td><p>Mittel</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code>; <code class="docutils literal notranslate"><span class="pre">true</span></code> nur, wenn das Portal eingebettet werden muss</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#annex-security-portal"><span class="std std-ref">header-authentication:use</span></a></p></td>
+<td><p>portal.config</p></td>
+<td><p>Feature-Freischaltung</p></td>
+<td><p>Hoch</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code> nur hinter einem Reverse Proxy, der die Header selbst setzt</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#annex-security-legacy"><span class="std std-ref">ImpersonateUser</span></a></p></td>
+<td><p>api.config, portal.config</p></td>
+<td><p>Feinjustierung</p></td>
+<td><p>Mittel</p></td>
+<td><p>Entfernen (wird ignoriert)</p></td>
+<td><p>Entfernen (wird ignoriert)</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -953,6 +1034,8 @@ Empfehlungen gelten für Standardinstallationen. Dort, wo nicht anders angegeben
 <li><a class="reference internal" href="#schutz-vor-csrf">Schutz vor CSRF</a></li>
 <li><a class="reference internal" href="#gesicherte-endpunkte">Gesicherte Endpunkte</a></li>
 <li><a class="reference internal" href="#reverse-proxy-und-client-ip">Reverse Proxy und Client-IP</a></li>
+<li><a class="reference internal" href="#portal-einbettung-header-authentifizierung-und-seiteninhalte">Portal: Einbettung, Header-Authentifizierung und Seiteninhalte</a></li>
+<li><a class="reference internal" href="#entfernte-schlussel">Entfernte Schlüssel</a></li>
 <li><a class="reference internal" href="#security-bericht">Security-Bericht</a></li>
 <li><a class="reference internal" href="#ubersicht-aller-sicherheitsrelevanten-schlussel">Übersicht aller sicherheitsrelevanten Schlüssel</a></li>
 </ul>

@@ -476,18 +476,71 @@ actually used, no broad networks.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">use-x-forwarded-headers-logging</span></code>: logs the headers (for troubleshooting only).</p></li>
 </ul>
 </section>
+<section id="portal-embedding-header-authentication-and-page-content">
+<span id="annex-security-portal"></span><h2>Portal: embedding, header authentication and page content<a class="headerlink" href="#portal-embedding-header-authentication-and-page-content" title="Link to this heading">¶</a></h2>
+<p>Some keys of <code class="docutils literal notranslate"><span class="pre">portal.config</span></code> open the portal for additional scenarios and should only be set deliberately:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">security_allow_iframe_embedding</span></code>: suppresses the <code class="docutils literal notranslate"><span class="pre">X-Frame-Options</span></code> header, so the portal can be embedded in foreign pages
+(clickjacking). Do not use on the internet; on the intranet only if embedding is required.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">header-authentication:use</span></code>: user and roles are taken from HTTP headers
+(<a class="reference internal" href="../config/authentication/header-auth.html"><span class="doc">details</span></a>). This is only safe if the portal is reachable exclusively through a
+reverse proxy that sets or overwrites these headers itself. Do not use on the internet.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">allow-subscriber-user-access-page-settings</span></code>: authorized subscribers may edit the content of portal pages
+(<a class="reference internal" href="../config/portal/index.html#portal-config-security"><span class="std std-ref">details</span></a>). Only relevant if the subscriber login is enabled.</p></li>
+</ul>
+</section>
+<section id="removed-keys">
+<span id="annex-security-legacy"></span><h2>Removed keys<a class="headerlink" href="#removed-keys" title="Link to this heading">¶</a></h2>
+<p>The key <code class="docutils literal notranslate"><span class="pre">ImpersonateUser</span></code> (<code class="docutils literal notranslate"><span class="pre">api.config</span></code> and <code class="docutils literal notranslate"><span class="pre">portal.config</span></code>) is no longer evaluated. A remaining value, however, contains a
+plain text password and should be removed from the configuration. The security report shows it as a deviation as long as it
+is set.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 8.26.4901: </span><code class="docutils literal notranslate"><span class="pre">ImpersonateUser</span></code> is ignored.</p>
+</div>
+</section>
 <section id="security-report">
 <span id="annex-security-report"></span><h2>Security report<a class="headerlink" href="#security-report" title="Link to this heading">¶</a></h2>
-<p>The API contains a page that rates the security-relevant keys of <code class="docutils literal notranslate"><span class="pre">api.config</span></code>: <code class="docutils literal notranslate"><span class="pre">/SecurityReport</span></code>
+<p>The API contains a page that rates the security-relevant keys: <code class="docutils literal notranslate"><span class="pre">/SecurityReport</span></code>
 (a <em>Security-Bericht</em> tile in the subscriber admin; the page itself is currently German only). For each key the page shows the current value (secrets and
 connection strings only as <em>set</em> / <em>not set</em>), the default, category and risk, and a rating for internet and intranet
-installations side by side. The rating corresponds to the table <a class="reference internal" href="#annex-security-keys"><span class="std std-ref">Overview of all security-relevant keys</span></a>. Below the table all
+installations. The rating corresponds to the table <a class="reference internal" href="#annex-security-keys"><span class="std std-ref">Overview of all security-relevant keys</span></a>. Below the table all
 subscribers are listed with their 2FA status (user names only); administrators without 2FA are marked red.</p>
+<p>The keys are grouped by topic (e.g. <em>Anmeldung &amp; Registrierung</em>, <em>Sitzungen &amp; Cookies</em>, <em>Admin-Endpoints</em>,
+<em>Externe Inhalte</em>, <em>Altlasten</em>). Each group shows the highest risk of its keys and the worst rating;
+groups with deviations are expanded.</p>
 <p>The page is independent of the subscriber login, so it is also available if the login (<code class="docutils literal notranslate"><span class="pre">allow-subscriber-login</span></code>) is disabled.
 Access works like for the <a class="reference internal" href="#annex-security-endpoints"><span class="std std-ref">secured endpoints</span></a> with their credentials
 (<code class="docutils literal notranslate"><span class="pre">secure-endpoint-url-password</span></code> as parameter <code class="docutils literal notranslate"><span class="pre">pwd</span></code>, Basic authentication or bearer token). If no credentials are
 configured, the page is only reachable directly on the server (<code class="docutils literal notranslate"><span class="pre">localhost</span></code>, without proxy). When the API starts, the
 deviations with high and medium risk are additionally written to the log (category <code class="docutils literal notranslate"><span class="pre">WebGIS.Security.Audit</span></code>).</p>
+<p><strong>Installation profile</strong></p>
+<p>With <code class="docutils literal notranslate"><span class="pre">security:instance-profile</span></code> (<code class="docutils literal notranslate"><span class="pre">internet</span></code> or <code class="docutils literal notranslate"><span class="pre">intranet</span></code>) in <code class="docutils literal notranslate"><span class="pre">api.config</span></code> or <code class="docutils literal notranslate"><span class="pre">portal.config</span></code> each instance states
+how it is operated (<a class="reference internal" href="../config/api/index.html#api-config-security"><span class="std std-ref">api.config</span></a>, <a class="reference internal" href="../config/portal/index.html#portal-config-security"><span class="std std-ref">portal.config</span></a>). The report then
+only shows the rating for this profile, and the startup log only considers this profile. Without an entry both ratings are
+shown side by side.</p>
+<p><strong>Portal and further instances</strong></p>
+<p>In addition, the report shows the rating of the <code class="docutils literal notranslate"><span class="pre">portal.config</span></code> of the own portal (<code class="docutils literal notranslate"><span class="pre">portal-internal-url</span></code> or <code class="docutils literal notranslate"><span class="pre">portal-url</span></code>)
+and of further WebGIS API or portal instances entered in <code class="docutils literal notranslate"><span class="pre">security:report-instances</span></code> of <code class="docutils literal notranslate"><span class="pre">api.config</span></code>
+(<a class="reference internal" href="../config/api/index.html#api-config-security"><span class="std std-ref">details</span></a>). This way, for example, a local API can show the reports of the staging and production
+instances on which the login is disabled.</p>
+<p>The data is loaded via the endpoint <code class="docutils literal notranslate"><span class="pre">securityreport/data</span></code> of the respective instance:</p>
+<ul class="simple">
+<li><p>The endpoint is protected like the <a class="reference internal" href="#annex-security-endpoints"><span class="std std-ref">secured endpoints</span></a> (<code class="docutils literal notranslate"><span class="pre">pwd</span></code>, Basic authentication
+or bearer token) and denies access as long as no credentials are configured.</p></li>
+<li><p>The requesting API authenticates with a short-lived bearer token (1 minute). The response is encrypted.</p></li>
+<li><p>Both only work if the instances use <strong>the same crypto keys</strong> (<code class="docutils literal notranslate"><span class="pre">shared-crypto-keys-path</span></code> or a shared
+<code class="docutils literal notranslate"><span class="pre">key.config</span></code>). Otherwise the report shows an error message for the instance.</p></li>
+<li><p>If an instance does not respond within 10 seconds or its version is too old (<code class="docutils literal notranslate"><span class="pre">404</span></code>), a hint is shown as well.</p></li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The API sends a valid admin token to every configured URL. Therefore only <strong>own, trusted</strong> instances may be entered in
+<code class="docutils literal notranslate"><span class="pre">security:report-instances</span></code>, preferably with <code class="docutils literal notranslate"><span class="pre">https</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 8.26.4901: </span>Grouping with group risk, installation profile (<code class="docutils literal notranslate"><span class="pre">security:instance-profile</span></code>), rating of the portal and further
+instances (<code class="docutils literal notranslate"><span class="pre">security:report-instances</span></code>) via the endpoint <code class="docutils literal notranslate"><span class="pre">securityreport/data</span></code>.</p>
+</div>
 </section>
 <section id="overview-of-all-security-relevant-keys">
 <span id="annex-security-keys"></span><h2>Overview of all security-relevant keys<a class="headerlink" href="#overview-of-all-security-relevant-keys" title="Link to this heading">¶</a></h2>
@@ -907,6 +960,34 @@ recommendations apply to standard installations. Where not stated otherwise, the
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code> (for troubleshooting only)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code> (for troubleshooting only)</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#annex-security-portal"><span class="std std-ref">allow-subscriber-user-access-page-settings</span></a></p></td>
+<td><p>portal.config</p></td>
+<td><p>Feature enablement</p></td>
+<td><p>Medium</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code>; <code class="docutils literal notranslate"><span class="pre">true</span></code> only if subscribers should edit portal pages</p></td>
+<td><p>Same as internet</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#annex-security-portal"><span class="std std-ref">security_allow_iframe_embedding</span></a></p></td>
+<td><p>portal.config</p></td>
+<td><p>Compatibility opt-out</p></td>
+<td><p>Medium</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code>; <code class="docutils literal notranslate"><span class="pre">true</span></code> only if the portal must be embedded</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#annex-security-portal"><span class="std std-ref">header-authentication:use</span></a></p></td>
+<td><p>portal.config</p></td>
+<td><p>Feature enablement</p></td>
+<td><p>High</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code> only behind a reverse proxy that sets the headers itself</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#annex-security-legacy"><span class="std std-ref">ImpersonateUser</span></a></p></td>
+<td><p>api.config, portal.config</p></td>
+<td><p>Fine-tuning</p></td>
+<td><p>Medium</p></td>
+<td><p>Remove (ignored)</p></td>
+<td><p>Remove (ignored)</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -945,6 +1026,8 @@ recommendations apply to standard installations. Where not stated otherwise, the
 <li><a class="reference internal" href="#csrf-protection">CSRF protection</a></li>
 <li><a class="reference internal" href="#secured-endpoints">Secured endpoints</a></li>
 <li><a class="reference internal" href="#reverse-proxy-and-client-ip">Reverse proxy and client IP</a></li>
+<li><a class="reference internal" href="#portal-embedding-header-authentication-and-page-content">Portal: embedding, header authentication and page content</a></li>
+<li><a class="reference internal" href="#removed-keys">Removed keys</a></li>
 <li><a class="reference internal" href="#security-report">Security report</a></li>
 <li><a class="reference internal" href="#overview-of-all-security-relevant-keys">Overview of all security-relevant keys</a></li>
 </ul>

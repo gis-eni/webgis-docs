@@ -1516,6 +1516,10 @@ Die Konfiguration erfolgt in der optionalen <em>Section</em> <code class="docuti
 
 <span class="w">    </span><span class="cm">&lt;!-- default: false. true disables the validation of TLS server certificates for outbound connections (not recommended) --&gt;</span>
 <span class="w">    </span><span class="nt">&lt;add</span><span class="w"> </span><span class="na">key=</span><span class="s">"allow-untrusted-server-certificates"</span><span class="w"> </span><span class="na">value=</span><span class="s">"false"</span><span class="w"> </span><span class="nt">/&gt;</span>
+
+<span class="w">    </span><span class="cm">&lt;!-- optional: security report --&gt;</span>
+<span class="w">    </span><span class="nt">&lt;add</span><span class="w"> </span><span class="na">key=</span><span class="s">"instance-profile"</span><span class="w"> </span><span class="na">value=</span><span class="s">"internet"</span><span class="w"> </span><span class="nt">/&gt;</span><span class="w">  </span><span class="cm">&lt;!-- internet | intranet --&gt;</span>
+<span class="w">    </span><span class="nt">&lt;add</span><span class="w"> </span><span class="na">key=</span><span class="s">"report-instances"</span><span class="w"> </span><span class="na">value=</span><span class="s">"Staging API|https://staging.example.com/api, Staging Portal|https://staging.example.com/portal"</span><span class="w"> </span><span class="nt">/&gt;</span>
 <span class="nt">&lt;/section&gt;</span>
 </pre></div>
 </div>
@@ -1538,6 +1542,23 @@ ist der Endpunkt nur mehr mit gültigen Credentials erreichbar.</p>
 <p>Veröffentlicht man das CMS über einen CMS Upload (siehe Abschnitt <code class="docutils literal notranslate"><span class="pre">CMS</span> <span class="pre">Upload</span></code>), sind zusätzliche Sicherheitsmaßnahmen erforderlich (Client, Secret), um unbefugten Zugriff zu verhindern.
 Nach einem Upload erfolgt automatisch ein neu Laden des Caches, ein Aurfug von <code class="docutils literal notranslate"><span class="pre">cache/clear</span></code> ist in diesem Fall nicht notwendig. Trotzdem sollten der Endpunkt in öffentlich
 zugänglichen Instanzen unbedingt geschützt werden, um Missbrauch zu verhindern.</p>
+</div>
+<p>Für den <a class="reference internal" href="../../annex/security.html#annex-security-report"><span class="std std-ref">Security-Bericht</span></a> gibt es folgende Schlüssel:</p>
+<ul class="simple">
+<li><p><strong>``instance-profile``</strong>: <code class="docutils literal notranslate"><span class="pre">internet</span></code> oder <code class="docutils literal notranslate"><span class="pre">intranet</span></code>. Gibt an, wie die Instanz betrieben wird. Der Security-Bericht und das
+Startup-Log zeigen dann nur die Bewertung für dieses Profil. Ohne Eintrag werden beide Bewertungen angezeigt.</p></li>
+<li><p><strong>``report-instances``</strong>: weitere WebGIS-API- oder Portal-Instanzen, deren Bewertung im Security-Bericht dieser API angezeigt wird.
+Mehrere Einträge werden mit Komma getrennt, jeder Eintrag hat die Form <code class="docutils literal notranslate"><span class="pre">Name|URL</span></code> (der Name ist optional), z. B.
+<code class="docutils literal notranslate"><span class="pre">Staging</span> <span class="pre">API|https://staging.example.com/api,</span> <span class="pre">Staging</span> <span class="pre">Portal|https://staging.example.com/portal,</span> <span class="pre">Produktion</span> <span class="pre">API|https://www.example.com/api</span></code>.
+Die Instanzen müssen dieselben Crypto-Keys verwenden und die Zugangsdaten für gesicherte Endpunkte gesetzt haben.</p></li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Warnung</p>
+<p>Die API sendet an jede URL in <code class="docutils literal notranslate"><span class="pre">report-instances</span></code> ein kurzlebiges Admin-Token. Nur eigene, vertrauenswürdige Instanzen
+eintragen, möglichst mit <code class="docutils literal notranslate"><span class="pre">https</span></code>.</p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 8.26.4901: </span><code class="docutils literal notranslate"><span class="pre">instance-profile</span></code> und <code class="docutils literal notranslate"><span class="pre">report-instances</span></code>.</p>
 </div>
 <section id="ausgehende-tls-verbindungen-serverzertifikate">
 <span id="api-config-security-untrusted-certificates"></span><h4>Ausgehende TLS-Verbindungen (Serverzertifikate)<a class="headerlink" href="#ausgehende-tls-verbindungen-serverzertifikate" title="Link to this heading">¶</a></h4>
@@ -1932,7 +1953,12 @@ Dies gilt insbesondere für <strong>WebGIS-Instanzen</strong>, die auf verschied
 </td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">allowed-code-api-clients</span></code></p></td>
-<td><p>Falls <strong>Code-Bearbeitung</strong> erlaubt ist, können hier die <strong>URLs</strong> der <strong>autorisierten DataLinq.Code-Instanzen</strong> angegeben werden (mit Komma getrennt). In einer WebGIS-Umgebung ist dies meist die URL zum <strong>WebGIS CMS</strong>. Falls eine nicht autorisierte DataLinq.Code-Instanz versucht, Änderungen vorzunehmen, wird eine Fehlermeldung ausgegeben.</p></td>
+<td><p>Falls <strong>Code-Bearbeitung</strong> erlaubt ist, können hier die <strong>URLs</strong> der <strong>autorisierten DataLinq.Code-Instanzen</strong> angegeben werden (mit Komma getrennt). In einer WebGIS-Umgebung ist dies meist die URL zum <strong>WebGIS CMS</strong>. Falls eine nicht autorisierte DataLinq.Code-Instanz versucht, Änderungen vorzunehmen, wird eine Fehlermeldung ausgegeben (<em>Invalid client</em>).</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Geändert in Version 8.26.4901: </span>Schema, Host und Port der Rücksprung-URL müssen exakt mit einem Eintrag übereinstimmen, der Pfad muss auf ganze Pfadsegmente passen (<code class="docutils literal notranslate"><span class="pre">https://my-server/cms</span></code> erlaubt <code class="docutils literal notranslate"><span class="pre">https://my-server/cms/...</span></code>, aber nicht <code class="docutils literal notranslate"><span class="pre">https://my-server/cms-test</span></code>). Ist <strong>kein Eintrag</strong> angegeben, sind nur DataLinq.Code-Instanzen erlaubt, die unter <strong>derselben Adresse (Schema, Host, Port)</strong> wie die API laufen. Liegt das CMS auf einem anderen Host oder Port, muss dessen URL hier eingetragen werden. Laufen API und Client beide auf <code class="docutils literal notranslate"><span class="pre">localhost</span></code> (Entwicklung), wird der Port nicht verglichen.</p>
+<p>Anmelde-Tokens für DataLinq.Code laufen nach 24 Stunden ab. Nach dem Update ist eine einmalige Neuanmeldung notwendig.</p>
+</div>
+</td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">initialize-sandbox-on-startup</span></code></p></td>
 <td><p>Gibt an, ob die <strong>DataLinq-Sandbox</strong> beim <strong>Start der API</strong> initialisiert oder upgedated werden soll.

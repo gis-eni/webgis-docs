@@ -449,7 +449,7 @@ If multiple WebGIS instances are operated behind a load balancer, the XML file c
 <td><p>An <strong>array</strong> in which multiple <strong>DataLinq API instances</strong> can be defined. If one of these instances is called via the <strong>CMS start page</strong>, a login window appears. There you must log in with a <strong>subscriber</strong> for the respective API instance.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The respective <strong>API instance</strong> can specify in its configuration (<code class="docutils literal notranslate"><span class="pre">api.config</span></code>) under <code class="docutils literal notranslate"><span class="pre">datalinq</span> <span class="pre">=&gt;</span> <span class="pre">allowed-code-api-clients</span></code> <strong>from which URLs DataLinq.Code editing is allowed</strong>. If the corresponding <strong>CMS instance</strong> is not entered there, an error message appears (<em>Invalid Client</em>).</p>
+<p>The respective <strong>API instance</strong> can specify in its configuration (<code class="docutils literal notranslate"><span class="pre">api.config</span></code>) under <code class="docutils literal notranslate"><span class="pre">datalinq</span> <span class="pre">=&gt;</span> <span class="pre">allowed-code-api-clients</span></code> <strong>from which URLs DataLinq.Code editing is allowed</strong>. If the corresponding <strong>CMS instance</strong> is not entered there, an error message appears (<em>Invalid Client</em>). If no URL is entered there, login only works if the CMS and the API run under the same address (scheme, host, port).</p>
 </div>
 </td>
 </tr>
