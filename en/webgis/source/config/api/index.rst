@@ -1186,6 +1186,10 @@ Security
 
       <!-- default: false. true disables the validation of TLS server certificates for outbound connections (not recommended) -->
       <add key="allow-untrusted-server-certificates" value="false" />
+
+      <!-- optional: security report -->
+      <add key="instance-profile" value="internet" />  <!-- internet | intranet -->
+      <add key="report-instances" value="Staging API|https://staging.example.com/api, Staging Portal|https://staging.example.com/portal" />
   </section>
 
 For special scenarios, e.g. when the WebGIS API serves exclusively as a **backend for another application**
@@ -1211,6 +1215,24 @@ Furthermore, **credentials** for protected endpoints (e.g. for **clearing the ca
   If you publish the CMS via a CMS upload (see section ``CMS Upload``), additional security measures are required (client, secret) to prevent unauthorized access.
   After an upload, the cache is automatically reloaded, so calling ``cache/clear`` is not necessary in this case. Nevertheless, the endpoint should absolutely
   be protected in publicly accessible instances, to prevent misuse.
+
+The following keys are used for the :ref:`security report <annex-security-report>`:
+
+* **``instance-profile``**: ``internet`` or ``intranet``. States how the instance is operated. The security report and the
+  startup log then only show the rating for this profile. Without an entry both ratings are shown.
+* **``report-instances``**: further WebGIS API or portal instances whose rating is shown in the security report of this API.
+  Multiple entries are separated by commas, each entry has the form ``Name|URL`` (the name is optional), e.g.
+  ``Staging API|https://staging.example.com/api, Staging Portal|https://staging.example.com/portal, Production API|https://www.example.com/api``.
+  The instances must use the same crypto keys and have the credentials for secured endpoints configured.
+
+.. warning::
+
+   The API sends a short-lived admin token to every URL in ``report-instances``. Only enter own, trusted instances,
+   preferably with ``https``.
+
+.. versionadded:: 8.26.4901
+
+   ``instance-profile`` and ``report-instances``.
 
 .. _api-config-security-untrusted-certificates:
 
@@ -1583,7 +1605,13 @@ This section specifies whether **DataLinq** is offered by a **WebGIS API instanc
           This applies in particular to **WebGIS instances** that are distributed across different **servers**.
 
    * - ``allowed-code-api-clients``
-     - If **code editing** is allowed, the **URLs** of the **authorized DataLinq.Code instances** can be specified here (separated by commas). In a WebGIS environment, this is usually the URL to the **WebGIS CMS**. If an unauthorized DataLinq.Code instance attempts to make changes, an error message is returned.
+     - If **code editing** is allowed, the **URLs** of the **authorized DataLinq.Code instances** can be specified here (separated by commas). In a WebGIS environment, this is usually the URL to the **WebGIS CMS**. If an unauthorized DataLinq.Code instance attempts to make changes, an error message is returned (*Invalid client*).
+
+       .. versionchanged:: 8.26.4901
+
+          Scheme, host and port of the redirect URL must exactly match an entry, and the path must match on whole path segments (``https://my-server/cms`` allows ``https://my-server/cms/...``, but not ``https://my-server/cms-test``). If **no entry** is specified, only DataLinq.Code instances running under the **same address (scheme, host, port)** as the API are allowed. If the CMS runs on a different host or port, its URL must be entered here. If both the API and the client run on ``localhost`` (development), the port is not compared.
+
+          Login tokens for DataLinq.Code expire after 24 hours. After the update, a one-time re-login is required.
    * - ``initialize-sandbox-on-startup``
      - Specifies whether the **DataLinq sandbox** should be initialized or updated when the **API starts**.
        Since the sandbox is only a development aid, it should only be initialized on **development or test systems**.
