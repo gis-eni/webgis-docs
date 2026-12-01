@@ -164,6 +164,10 @@ Cookies im alten Format werden nicht mehr akzeptiert, Benutzer müssen sich nach
 neu anmelden. Als Übergangslösung kann ``security:accept-legacy-auth-cookie`` in der ``portal.config`` auf ``true`` gesetzt werden
 (:ref:`Details <portal-config-security>`). Bei mehreren Portal-Instanzen (Cluster) sollten alle Instanzen gleichzeitig aktualisiert werden.
 
+Die Anmelde-Cookies von **API** und **CMS** werden mit einem authentifizierten Verfahren (AES-GCM) verschlüsselt und können nicht
+manipuliert werden. Cookies im alten Format werden nicht akzeptiert (es gibt keine Übergangseinstellung), Benutzer müssen sich nach dem
+Update einmal neu anmelden. Bei mehreren API- oder CMS-Instanzen (Cluster) sollten alle Instanzen gleichzeitig aktualisiert werden.
+
 .. _annex-security-redirects:
 
 Weiterleitungen nach der Anmeldung
@@ -350,6 +354,15 @@ hinterlegt sind, ist der Endpunkt nur noch mit gültigen Credentials erreichbar
 - ``secure-endpoint-basicauth-username`` und ``secure-endpoint-basicauth-password``: Zugangsdaten für HTTP Basic Authentication.
 
 In öffentlich zugänglichen Instanzen müssen diese Schlüssel gesetzt werden; im Intranet wird es empfohlen.
+
+.. versionchanged:: 8.26.4801
+
+   Endpunkte, die Zugangsdaten verlangen (z. B. ``diagnostic`` sowie die Cache-Endpunkte ``list`` und ``collect``), verweigern den
+   Zugriff (``401``), solange keine Zugangsdaten konfiguriert sind. Zuvor genügte in diesem Fall ein leeres Passwort
+   (kein ``pwd``-Parameter bzw. Basic-Authentication mit leeren Zugangsdaten). **Wichtig:** Diese Endpunkte sind daher erst nach
+   dem Setzen der oben genannten Schlüssel erreichbar. Die Endpunkte ``cache/clear`` bleiben ohne konfigurierte Zugangsdaten
+   weiterhin offen. Die Prüfung der Zugangsdaten erfolgt zudem in konstanter Zeit. Als "lokal" (``localhost``, z. B. für ``Setup``
+   und den Security-Bericht) gilt nur noch eine direkte Anfrage ohne Proxy-Header (``X-Forwarded-*``, ``X-Real-IP``, ``Forwarded``).
 
 .. _annex-security-proxy:
 

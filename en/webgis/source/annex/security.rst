@@ -164,6 +164,10 @@ Cookies in the old format are no longer accepted; users have to sign in once aga
 the update. As a transition, ``security:accept-legacy-auth-cookie`` in ``portal.config`` can be set to ``true``
 (:ref:`details <portal-config-security>`). With several portal instances (cluster), all instances should be updated at the same time.
 
+The login cookies of the **API** and the **CMS** are encrypted with an authenticated algorithm (AES-GCM) and cannot be
+tampered with. Cookies in the old format are not accepted (there is no transition setting); users have to sign in once again
+after the update. With several API or CMS instances (cluster), all instances should be updated at the same time.
+
 .. _annex-security-redirects:
 
 Redirects after login
@@ -349,6 +353,15 @@ the endpoint is only reachable with valid credentials
 - ``secure-endpoint-basicauth-username`` and ``secure-endpoint-basicauth-password``: credentials for HTTP Basic Authentication.
 
 In publicly accessible instances these keys must be set; in the intranet it is recommended.
+
+.. versionchanged:: 8.26.4801
+
+   Endpoints that require credentials (e.g. ``diagnostic`` and the cache endpoints ``list`` and ``collect``) deny access (``401``)
+   as long as no credentials are configured. Previously an empty password was sufficient in this case (no ``pwd`` parameter, or
+   Basic authentication with empty credentials). **Important:** these endpoints are therefore only reachable after the keys
+   above have been set. The ``cache/clear`` endpoints remain open when no credentials are configured. Credentials are also
+   compared in constant time. Only a direct request without proxy headers (``X-Forwarded-*``, ``X-Real-IP``, ``Forwarded``)
+   counts as "local" (``localhost``, e.g. for ``Setup`` and the security report).
 
 .. _annex-security-proxy:
 
