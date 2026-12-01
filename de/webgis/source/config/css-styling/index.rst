@@ -42,4 +42,5 @@ Je nach Anwendung stehen unterschiedliche Dateien zur Verfügung:
    cms-css
    site-css
    examples-default-css
+   examples-portal-css
 
