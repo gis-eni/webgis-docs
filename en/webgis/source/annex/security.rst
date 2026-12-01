@@ -164,6 +164,10 @@ Cookies in the old format are no longer accepted; users have to sign in once aga
 the update. As a transition, ``security:accept-legacy-auth-cookie`` in ``portal.config`` can be set to ``true``
 (:ref:`details <portal-config-security>`). With several portal instances (cluster), all instances should be updated at the same time.
 
+The login cookies of the **API** and the **CMS** are encrypted with an authenticated algorithm (AES-GCM) and cannot be
+tampered with. Cookies in the old format are not accepted (there is no transition setting); users have to sign in once again
+after the update. With several API or CMS instances (cluster), all instances should be updated at the same time.
+
 .. _annex-security-redirects:
 
 Redirects after login

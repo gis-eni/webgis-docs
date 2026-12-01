@@ -164,6 +164,10 @@ Cookies im alten Format werden nicht mehr akzeptiert, Benutzer müssen sich nach
 neu anmelden. Als Übergangslösung kann ``security:accept-legacy-auth-cookie`` in der ``portal.config`` auf ``true`` gesetzt werden
 (:ref:`Details <portal-config-security>`). Bei mehreren Portal-Instanzen (Cluster) sollten alle Instanzen gleichzeitig aktualisiert werden.
 
+Die Anmelde-Cookies von **API** und **CMS** werden mit einem authentifizierten Verfahren (AES-GCM) verschlüsselt und können nicht
+manipuliert werden. Cookies im alten Format werden nicht akzeptiert (es gibt keine Übergangseinstellung), Benutzer müssen sich nach dem
+Update einmal neu anmelden. Bei mehreren API- oder CMS-Instanzen (Cluster) sollten alle Instanzen gleichzeitig aktualisiert werden.
+
 .. _annex-security-redirects:
 
 Weiterleitungen nach der Anmeldung
