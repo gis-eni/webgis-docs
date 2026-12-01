@@ -301,6 +301,9 @@ und enthält ein Ablaufdatum, das bei jedem Zugriff geprüft wird. Ungültige od
 Cookies im alten Format werden nicht mehr akzeptiert, Benutzer müssen sich nach dem Update einmal
 neu anmelden. Als Übergangslösung kann <code class="docutils literal notranslate"><span class="pre">security:accept-legacy-auth-cookie</span></code> in der <code class="docutils literal notranslate"><span class="pre">portal.config</span></code> auf <code class="docutils literal notranslate"><span class="pre">true</span></code> gesetzt werden
 (<a class="reference internal" href="../config/portal/index.html#portal-config-security"><span class="std std-ref">Details</span></a>). Bei mehreren Portal-Instanzen (Cluster) sollten alle Instanzen gleichzeitig aktualisiert werden.</p>
+<p>Die Anmelde-Cookies von <strong>API</strong> und <strong>CMS</strong> werden mit einem authentifizierten Verfahren (AES-GCM) verschlüsselt und können nicht
+manipuliert werden. Cookies im alten Format werden nicht akzeptiert (es gibt keine Übergangseinstellung), Benutzer müssen sich nach dem
+Update einmal neu anmelden. Bei mehreren API- oder CMS-Instanzen (Cluster) sollten alle Instanzen gleichzeitig aktualisiert werden.</p>
 </section>
 <section id="weiterleitungen-nach-der-anmeldung">
 <span id="annex-security-redirects"></span><h2>Weiterleitungen nach der Anmeldung<a class="headerlink" href="#weiterleitungen-nach-der-anmeldung" title="Link to this heading">¶</a></h2>
@@ -355,19 +358,49 @@ begrenzen den Abruf.</p></li>
 über eine URL (optional mit Benutzer und Passwort) zur Karte hinzufügen. Die API ruft diese URL selbst ab. Ohne
 Einschränkung kann darüber jeder Host erreicht werden, den die API erreicht, auch interne Systeme (SSRF). Das Ausblenden der
 Eingabemaske im Viewer allein schützt nicht, weil der Endpunkt der API weiterhin aufrufbar ist.</p>
-<p>Eingeschränkt wird das serverseitig mit <code class="docutils literal notranslate"><span class="pre">security-add-custom-services-host-blacklist</span></code> in der <code class="docutils literal notranslate"><span class="pre">api.config</span></code>:</p>
+<p>Deshalb muss die Funktion serverseitig freigeschaltet werden (Section <code class="docutils literal notranslate"><span class="pre">security</span></code> der <code class="docutils literal notranslate"><span class="pre">api.config</span></code>,
+<a class="reference internal" href="../config/api/index.html#api-config-security-custom-services"><span class="std std-ref">Details</span></a>):</p>
 <ul class="simple">
-<li><p>Kommagetrennte Liste regulärer Ausdrücke, die gegen den Hostnamen der Dienst-URL geprüft werden, z. B.
-<code class="docutils literal notranslate"><span class="pre">^127\.0\..*,^10\..*,^192\.168\..*,.*\.intern\.domain\.at$</span></code>.</p></li>
-<li><p>Der Eintrag <code class="docutils literal notranslate"><span class="pre">forbidden</span></code> sperrt alle Hosts; benutzerdefinierte Dienste sind damit abgeschaltet.</p></li>
-<li><p>Ohne Eintrag sind alle <code class="docutils literal notranslate"><span class="pre">http</span></code>/<code class="docutils literal notranslate"><span class="pre">https</span></code>-Hosts erlaubt (ausgenommen <code class="docutils literal notranslate"><span class="pre">localhost</span></code>/<code class="docutils literal notranslate"><span class="pre">127.0.*</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">allow-custom-services</span></code>: Standard <code class="docutils literal notranslate"><span class="pre">false</span></code>, die API lehnt benutzerdefinierte Dienste ab. Mit <code class="docutils literal notranslate"><span class="pre">true</span></code> muss der Host
+der Dienst-URL auf öffentliche Adressen auflösen; <code class="docutils literal notranslate"><span class="pre">localhost</span></code>, private, Loopback- und Link-Local-Adressen werden
+abgelehnt.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">custom-services-allow-hosts</span></code>: Hosts, die ohne diese Prüfung erlaubt sind (z. B. interne Kartenserver). Nur konkrete
+Hostnamen bzw. <code class="docutils literal notranslate"><span class="pre">*.domain</span></code> eintragen, nie <code class="docutils literal notranslate"><span class="pre">*</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">security-add-custom-services-host-blacklist</span></code> (außerhalb der Section <code class="docutils literal notranslate"><span class="pre">security</span></code>): kommagetrennte Liste regulärer
+Ausdrücke gegen den Hostnamen, um zusätzlich auch öffentliche Hosts zu sperren. <code class="docutils literal notranslate"><span class="pre">forbidden</span></code> sperrt alle Hosts.</p></li>
 </ul>
-<p>Für Internet-Anwendungen wird <code class="docutils literal notranslate"><span class="pre">forbidden</span></code> empfohlen. Eine Blacklist schützt nur teilweise, weil sie nie alle internen
-Hosts vollständig erfassen kann. Der <a class="reference internal" href="#annex-security-report"><span class="std std-ref">Security-Bericht</span></a> bewertet <code class="docutils literal notranslate"><span class="pre">forbidden</span></code> als OK, eine
-Blacklist als mittleres und einen fehlenden Eintrag als hohes Risiko.</p>
+<p>Fehlermeldungen geben keine Details über das Ziel preis (z. B. ob ein Host erreichbar ist). Der
+<a class="reference internal" href="#annex-security-report"><span class="std std-ref">Security-Bericht</span></a> bewertet eine Freischaltung im Internet als Hinweis,
+<code class="docutils literal notranslate"><span class="pre">custom-services-allow-hosts</span></code> mit Einträgen im Internet als mittleres und mit <code class="docutils literal notranslate"><span class="pre">*</span></code> als hohes Risiko.</p>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 8.26.4601: </span>Bewertung im Security-Bericht. Die Verbindungsdaten benutzerdefinierter Dienste (inkl. Benutzer und Passwort) werden
 in gespeicherten Karten authentifiziert verschlüsselt.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Geändert in Version 8.26.4801: </span>Benutzerdefinierte Dienste müssen mit <code class="docutils literal notranslate"><span class="pre">allow-custom-services</span></code> freigeschaltet werden und dürfen standardmäßig nur
+öffentliche Hosts erreichen. Bisher waren alle Hosts außer <code class="docutils literal notranslate"><span class="pre">localhost</span></code>/<code class="docutils literal notranslate"><span class="pre">127.0.*</span></code> erlaubt, sofern keine Blacklist
+gesetzt war.</p>
+</div>
+</section>
+<section id="darstellungsfilter-visfilter">
+<span id="annex-security-visfilter"></span><h2>Darstellungsfilter (Visfilter)<a class="headerlink" href="#darstellungsfilter-visfilter" title="Link to this heading">¶</a></h2>
+<p>Darstellungsfilter (Visfilter) setzen Werte aus URL-Parametern (<code class="docutils literal notranslate"><span class="pre">[url-parameter:...]</span></code>) in SQL-WHERE-Klauseln ein. Ohne
+Prüfung könnte ein Angreifer die Klausel über den Parameterwert verlassen (z. B. <code class="docutils literal notranslate"><span class="pre">')</span> <span class="pre">OR</span> <span class="pre">1=1</span> <span class="pre">--</span></code>) und damit
+Locked-Filter (Row-Level-Einschränkungen) aushebeln.</p>
+<p>Seit 8.26.4801 wird das serverseitig geprüft (Key <code class="docutils literal notranslate"><span class="pre">security:visfilter-value-validation</span></code> der <code class="docutils literal notranslate"><span class="pre">api.config</span></code>,
+<a class="reference internal" href="../config/api/index.html#api-config-security-visfilter"><span class="std std-ref">Details</span></a>):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">strict</span></code> (Standard): Werte innerhalb von <code class="docutils literal notranslate"><span class="pre">'...'</span></code> werden maskiert (<code class="docutils literal notranslate"><span class="pre">'</span></code> wird zu <code class="docutils literal notranslate"><span class="pre">''</span></code>), Steuerzeichen und <code class="docutils literal notranslate"><span class="pre">\</span></code>
+werden abgelehnt. Werte außerhalb von Anführungszeichen dürfen nur Buchstaben, Ziffern und <code class="docutils literal notranslate"><span class="pre">_</span> <span class="pre">.</span> <span class="pre">,</span> <span class="pre">:</span> <span class="pre">-</span></code> enthalten.
+Die fertige Klausel darf kein <code class="docutils literal notranslate"><span class="pre">;</span></code>, <code class="docutils literal notranslate"><span class="pre">--</span></code>, <code class="docutils literal notranslate"><span class="pre">/*</span></code> oder <code class="docutils literal notranslate"><span class="pre">*/</span></code> (außerhalb von Zeichenketten) enthalten und muss
+ausgewogene Anführungszeichen und Klammern haben. Der Locked-Filter wird immer als <code class="docutils literal notranslate"><span class="pre">(filter)</span> <span class="pre">and</span> <span class="pre">(zusatz)</span></code> geklammert.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">legacy</span></code>: stellt das frühere, ungeprüfte Einsetzen wieder her (nur die Klammerung bleibt). Nur als
+Übergangslösung verwenden.</p></li>
+</ul>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 8.26.4801: </span>Mögliche Auswirkung auf bestehende Konfigurationen: Parameterwerte ohne Anführungszeichen mit Leerzeichen, Klammern,
+<code class="docutils literal notranslate"><span class="pre">=</span></code>, <code class="docutils literal notranslate"><span class="pre">%</span></code> oder <code class="docutils literal notranslate"><span class="pre">/</span></code> sowie Templates mit Kommentaren, <code class="docutils literal notranslate"><span class="pre">;</span></code> oder bewusst unausgewogenen Klammern/Anführungszeichen
+werden abgelehnt. Der <a class="reference internal" href="#annex-security-report"><span class="std std-ref">Security-Bericht</span></a> bewertet <code class="docutils literal notranslate"><span class="pre">legacy</span></code> als Abweichung.</p>
 </div>
 </section>
 <section id="datalinq-code-bearbeitung">
@@ -423,6 +456,14 @@ hinterlegt sind, ist der Endpunkt nur noch mit gültigen Credentials erreichbar
 <li><p><code class="docutils literal notranslate"><span class="pre">secure-endpoint-basicauth-username</span></code> und <code class="docutils literal notranslate"><span class="pre">secure-endpoint-basicauth-password</span></code>: Zugangsdaten für HTTP Basic Authentication.</p></li>
 </ul>
 <p>In öffentlich zugänglichen Instanzen müssen diese Schlüssel gesetzt werden; im Intranet wird es empfohlen.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Geändert in Version 8.26.4801: </span>Endpunkte, die Zugangsdaten verlangen (z. B. <code class="docutils literal notranslate"><span class="pre">diagnostic</span></code> sowie die Cache-Endpunkte <code class="docutils literal notranslate"><span class="pre">list</span></code> und <code class="docutils literal notranslate"><span class="pre">collect</span></code>), verweigern den
+Zugriff (<code class="docutils literal notranslate"><span class="pre">401</span></code>), solange keine Zugangsdaten konfiguriert sind. Zuvor genügte in diesem Fall ein leeres Passwort
+(kein <code class="docutils literal notranslate"><span class="pre">pwd</span></code>-Parameter bzw. Basic-Authentication mit leeren Zugangsdaten). <strong>Wichtig:</strong> Diese Endpunkte sind daher erst nach
+dem Setzen der oben genannten Schlüssel erreichbar. Die Endpunkte <code class="docutils literal notranslate"><span class="pre">cache/clear</span></code> bleiben ohne konfigurierte Zugangsdaten
+weiterhin offen. Die Prüfung der Zugangsdaten erfolgt zudem in konstanter Zeit. Als „lokal“ (<code class="docutils literal notranslate"><span class="pre">localhost</span></code>, z. B. für <code class="docutils literal notranslate"><span class="pre">Setup</span></code>
+und den Security-Bericht) gilt nur noch eine direkte Anfrage ohne Proxy-Header (<code class="docutils literal notranslate"><span class="pre">X-Forwarded-*</span></code>, <code class="docutils literal notranslate"><span class="pre">X-Real-IP</span></code>, <code class="docutils literal notranslate"><span class="pre">Forwarded</span></code>).</p>
+</div>
 </section>
 <section id="reverse-proxy-und-client-ip">
 <span id="annex-security-proxy"></span><h2>Reverse Proxy und Client-IP<a class="headerlink" href="#reverse-proxy-und-client-ip" title="Link to this heading">¶</a></h2>
@@ -783,70 +824,91 @@ Empfehlungen gelten für Standardinstallationen. Dort, wo nicht anders angegeben
 <td><p><code class="docutils literal notranslate"><span class="pre">5</span></code> oder weniger</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">5</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#annex-security-custom-services"><span class="std std-ref">security-add-custom-services-host-blacklist</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-security-custom-services"><span class="std std-ref">security:allow-custom-services</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Feature-Freischaltung</p></td>
 <td><p>Hoch</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">forbidden</span></code> (keine benutzerdefinierten Dienste); eine Blacklist gilt als mittleres Risiko</p></td>
-<td><p>Blacklist mit internen Hosts/Netzen empfohlen</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code> (keine benutzerdefinierten Dienste)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code>; <code class="docutils literal notranslate"><span class="pre">true</span></code> nur, wenn die Funktion im Viewer benötigt wird</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#annex-security-datalinq"><span class="std std-ref">datalinq:allow-code-editing</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-security-custom-services"><span class="std std-ref">security:custom-services-allow-hosts</span></a></p></td>
+<td><p>api.config</p></td>
+<td><p>Kompatibilitäts-Opt-out</p></td>
+<td><p>Hoch</p></td>
+<td><p>Leer (nur öffentliche Hosts); nie <code class="docutils literal notranslate"><span class="pre">*</span></code></p></td>
+<td><p>Nur konkrete interne Hostnamen, keine breiten Muster</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#annex-security-custom-services"><span class="std std-ref">security-add-custom-services-host-blacklist</span></a></p></td>
+<td><p>api.config</p></td>
+<td><p>Feinjustierung</p></td>
+<td><p>Niedrig</p></td>
+<td><p>Bei freigeschalteten Diensten setzen empfohlen</p></td>
+<td><p>Optional</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#annex-security-visfilter"><span class="std std-ref">security:visfilter-value-validation</span></a></p></td>
+<td><p>api.config</p></td>
+<td><p>Kompatibilitäts-Opt-out</p></td>
+<td><p>Hoch</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">strict</span></code> (nie <code class="docutils literal notranslate"><span class="pre">legacy</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">strict</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#annex-security-datalinq"><span class="std std-ref">datalinq:allow-code-editing</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Feature-Freischaltung</p></td>
 <td><p>Hoch</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code> (nie <code class="docutils literal notranslate"><span class="pre">true</span></code>)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code>; <code class="docutils literal notranslate"><span class="pre">true</span></code> nur in der Entwicklungsumgebung (wird als mittleres Risiko bewertet)</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-lookup"><span class="std std-ref">lookup:term-whitelist</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-lookup"><span class="std std-ref">lookup:term-whitelist</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Mittel</p></td>
 <td><p>Standard; nur um tatsächlich benötigte Zeichen erweitern</p></td>
 <td><p>Standard</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-advanced-security"><span class="std std-ref">add-cors-origins-for-hmac</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-advanced-security"><span class="std std-ref">add-cors-origins-for-hmac</span></a></p></td>
 <td><p>portal.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Hoch</p></td>
 <td><p>Nur benötigte Drittseiten; nie <code class="docutils literal notranslate"><span class="pre">~</span></code></p></td>
 <td><p>Nur benötigte Drittseiten; nie <code class="docutils literal notranslate"><span class="pre">~</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-advanced-security"><span class="std std-ref">add-cors-origins-for-default</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-advanced-security"><span class="std std-ref">add-cors-origins-for-default</span></a></p></td>
 <td><p>portal.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Hoch</p></td>
 <td><p>Leer; nie <code class="docutils literal notranslate"><span class="pre">~</span></code></p></td>
 <td><p>Leer; nie <code class="docutils literal notranslate"><span class="pre">~</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-advanced-security"><span class="std std-ref">cors-default-allow-any-origin-without-credentials</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-advanced-security"><span class="std std-ref">cors-default-allow-any-origin-without-credentials</span></a></p></td>
 <td><p>portal.config</p></td>
 <td><p>Kompatibilitäts-Opt-out</p></td>
 <td><p>Niedrig</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-middleware"><span class="std std-ref">middleware:use-x-forwarded-headers</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-middleware"><span class="std std-ref">middleware:use-x-forwarded-headers</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Mittel</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">true</span></code> nur hinter einem Reverse Proxy</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">true</span></code> nur hinter einem Reverse Proxy</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-middleware"><span class="std std-ref">middleware:x-forwarded-known-proxies</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-middleware"><span class="std std-ref">middleware:x-forwarded-known-proxies</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Mittel</p></td>
 <td><p>Nur die tatsächlich verwendeten Proxies</p></td>
 <td><p>Nur die tatsächlich verwendeten Proxies</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-middleware"><span class="std std-ref">middleware:x-forwarded-known-networks</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-middleware"><span class="std std-ref">middleware:x-forwarded-known-networks</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Mittel</p></td>
 <td><p>Nur die Netze der verwendeten Proxies (CIDR), keine breiten Netze</p></td>
 <td><p>Nur die Netze der verwendeten Proxies (CIDR), keine breiten Netze</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-middleware"><span class="std std-ref">middleware:use-x-forwarded-headers-logging</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-middleware"><span class="std std-ref">middleware:use-x-forwarded-headers-logging</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Info</p></td>
@@ -885,6 +947,7 @@ Empfehlungen gelten für Standardinstallationen. Dort, wo nicht anders angegeben
 <li><a class="reference internal" href="#portal-cors">Portal-CORS</a></li>
 <li><a class="reference internal" href="#dynamischer-inhalt-ssrf-schutz">Dynamischer Inhalt (SSRF-Schutz)</a></li>
 <li><a class="reference internal" href="#benutzerdefinierte-dienste">Benutzerdefinierte Dienste</a></li>
+<li><a class="reference internal" href="#darstellungsfilter-visfilter">Darstellungsfilter (Visfilter)</a></li>
 <li><a class="reference internal" href="#datalinq-code-bearbeitung">DataLinq-Code-Bearbeitung</a></li>
 <li><a class="reference internal" href="#ausgehende-tls-verbindungen">Ausgehende TLS-Verbindungen</a></li>
 <li><a class="reference internal" href="#schutz-vor-csrf">Schutz vor CSRF</a></li>
