@@ -136,6 +136,10 @@ Abschnitt ``Security``
        Der Host der Portal-Url und der API-Url sind immer erlaubt. Es sind nur ``http``- und ``https``-Ziele zulässig. Nicht erlaubte Ziele werden nicht signiert und die Weiterleitung wird verworfen. Mit ``*.`` am Anfang werden auch alle Subdomains erlaubt. Es sollten nur **eigene** Hosts eingetragen werden. Siehe :ref:`annex-security-redirects`.
 
        .. versionadded:: 8.26.4601
+   * - ``instance-profile``
+     - ``internet`` oder ``intranet``. Gibt an, wie das Portal betrieben wird. Der :ref:`Security-Bericht <annex-security-report>` der API zeigt für das Portal dann nur die Bewertung für dieses Profil. Ohne Eintrag werden beide Bewertungen angezeigt.
+
+       .. versionadded:: 8.26.4901
 Zusätzlich können hier optionale Anmeldeinformationen für gesicherte Endpunkte definiert werden, 
 z. B. für das Löschen des (User) Caches. Diese Endpunkte sollten mit einem Passwort geschützt werden, um unbefugten Zugriff zu verhindern. 
 Die folgenden Schlüssel ermöglichen die Konfiguration dieser Anmeldeinformationen:

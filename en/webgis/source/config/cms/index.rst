@@ -422,7 +422,7 @@ Overview of the most important configuration parameters
 
        .. note::
 
-          The respective **API instance** can specify in its configuration (``api.config``) under ``datalinq => allowed-code-api-clients`` **from which URLs DataLinq.Code editing is allowed**. If the corresponding **CMS instance** is not entered there, an error message appears (*Invalid Client*).
+          The respective **API instance** can specify in its configuration (``api.config``) under ``datalinq => allowed-code-api-clients`` **from which URLs DataLinq.Code editing is allowed**. If the corresponding **CMS instance** is not entered there, an error message appears (*Invalid Client*). If no URL is entered there, login only works if the CMS and the API run under the same address (scheme, host, port).
    * - ``useAppPrefixFilters``
      - If this option is set to ``true``, the individual **endpoints** can be filtered when the **DataLinq.Code** application starts.
 

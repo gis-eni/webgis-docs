@@ -379,22 +379,87 @@ Das beeinträchtigt u. a. die IP-Drosselung der Anmeldung (:ref:`Details <api-co
   verwendeten Proxies eintragen, keine breiten Netze.
 - ``use-x-forwarded-headers-logging``: protokolliert die Header (nur zur Fehlersuche).
 
+.. _annex-security-portal:
+
+Portal: Einbettung, Header-Authentifizierung und Seiteninhalte
+--------------------------------------------------------------
+
+Einige Schlüssel der ``portal.config`` öffnen das Portal für zusätzliche Szenarien und sollten nur bewusst gesetzt werden:
+
+- ``security_allow_iframe_embedding``: unterdrückt den Header ``X-Frame-Options``, das Portal kann dann in fremde Seiten
+  eingebettet werden (Clickjacking). Im Internet nicht verwenden, im Intranet nur, wenn die Einbettung benötigt wird.
+- ``header-authentication:use``: Benutzer und Rollen werden aus HTTP-Headern übernommen
+  (:doc:`Details </config/authentication/header-auth>`). Das ist nur sicher, wenn ausschließlich ein Reverse Proxy das Portal
+  erreicht und diese Header selbst setzt bzw. überschreibt. Im Internet nicht verwenden.
+- ``allow-subscriber-user-access-page-settings``: autorisierte Subscriber dürfen Inhalte von Portalseiten bearbeiten
+  (:ref:`Details <portal-config-security>`). Nur relevant, wenn die Subscriber-Anmeldung aktiv ist.
+
+.. _annex-security-legacy:
+
+Entfernte Schlüssel
+-------------------
+
+Der Schlüssel ``ImpersonateUser`` (``api.config`` und ``portal.config``) wird nicht mehr ausgewertet. Ein noch vorhandener Wert
+enthält aber ein Passwort im Klartext und sollte aus der Konfiguration entfernt werden. Der Security-Bericht zeigt ihn als
+Abweichung, solange er gesetzt ist.
+
+.. versionchanged:: 8.26.4901
+
+   ``ImpersonateUser`` wird ignoriert.
+
 .. _annex-security-report:
 
 Security-Bericht
 ----------------
 
-Die API enthält eine Seite, die die sicherheitsrelevanten Schlüssel der ``api.config`` bewertet: ``/SecurityReport``
+Die API enthält eine Seite, die die sicherheitsrelevanten Schlüssel bewertet: ``/SecurityReport``
 (im Subscriber-Admin als Kachel *Security-Bericht*). Die Seite zeigt je Schlüssel den aktuellen Wert (Geheimnisse und Connection-Strings
 nur als *gesetzt* / *nicht gesetzt*), den Standardwert, Kategorie und Risiko sowie eine Bewertung für Internet- und
-Intranet-Installationen nebeneinander. Die Bewertung entspricht der Tabelle :ref:`annex-security-keys`. Unterhalb der Tabelle
+Intranet-Installationen. Die Bewertung entspricht der Tabelle :ref:`annex-security-keys`. Unterhalb der Tabelle
 werden alle Subscriber mit ihrem 2FA-Status aufgelistet (nur Benutzernamen); Administratoren ohne 2FA sind rot markiert.
+
+Die Schlüssel sind nach Themen gruppiert (z. B. *Anmeldung & Registrierung*, *Sitzungen & Cookies*, *Admin-Endpoints*,
+*Externe Inhalte*, *Altlasten*). Jede Gruppe zeigt das höchste Risiko ihrer Schlüssel sowie die schlechteste Bewertung;
+Gruppen mit Abweichungen sind aufgeklappt.
 
 Die Seite ist unabhängig vom Subscriber-Login, damit sie auch bei deaktivierter Anmeldung (``allow-subscriber-login``) verfügbar ist.
 Der Zugriff erfolgt wie bei den :ref:`gesicherten Endpunkten <annex-security-endpoints>` mit den Zugangsdaten
 (``secure-endpoint-url-password`` als Parameter ``pwd``, Basic Authentication oder Bearer-Token). Sind keine Zugangsdaten
 konfiguriert, ist die Seite nur direkt am Server (``localhost``, ohne Proxy) erreichbar. Beim Start der API werden die
 Abweichungen mit hohem und mittlerem Risiko zusätzlich in das Log (Kategorie ``WebGIS.Security.Audit``) geschrieben.
+
+**Installationsprofil**
+
+Mit ``security:instance-profile`` (``internet`` oder ``intranet``) in der ``api.config`` bzw. ``portal.config`` gibt jede Instanz
+an, wie sie betrieben wird (:ref:`api.config <api-config-security>`, :ref:`portal.config <portal-config-security>`). Der Bericht
+zeigt dann nur die Bewertung für dieses Profil, das Startup-Log berücksichtigt nur dieses Profil. Ohne Eintrag werden beide
+Bewertungen nebeneinander angezeigt.
+
+**Portal und weitere Instanzen**
+
+Zusätzlich zeigt der Bericht die Bewertung der ``portal.config`` des eigenen Portals (``portal-internal-url`` bzw. ``portal-url``)
+sowie weiterer WebGIS-API- oder Portal-Instanzen, die in ``security:report-instances`` der ``api.config`` eingetragen sind
+(:ref:`Details <api-config-security>`). So kann z. B. eine lokale API die Berichte der Staging- und Produktionsinstanzen anzeigen,
+auf denen die Anmeldung abgeschaltet ist.
+
+Die Daten werden über den Endpunkt ``securityreport/data`` der jeweiligen Instanz geladen:
+
+- Der Endpunkt ist wie die :ref:`gesicherten Endpunkte <annex-security-endpoints>` geschützt (``pwd``, Basic Authentication
+  oder Bearer-Token) und verweigert den Zugriff, solange keine Zugangsdaten konfiguriert sind.
+- Die abrufende API authentifiziert sich mit einem kurzlebigen Bearer-Token (1 Minute). Die Antwort ist verschlüsselt.
+- Beides funktioniert nur, wenn die Instanzen **dieselben Crypto-Keys** verwenden (``shared-crypto-keys-path`` bzw. gemeinsame
+  ``key.config``). Andernfalls zeigt der Bericht für die Instanz eine Fehlermeldung.
+- Antwortet eine Instanz nicht innerhalb von 10 Sekunden oder ist ihre Version zu alt (``404``), wird ebenfalls ein Hinweis angezeigt.
+
+.. warning::
+
+   Die API sendet an jede eingetragene URL ein gültiges Admin-Token. In ``security:report-instances`` dürfen daher nur
+   **eigene, vertrauenswürdige** Instanzen eingetragen werden, möglichst mit ``https``.
+
+.. versionchanged:: 8.26.4901
+
+   Gruppierung mit Gruppenrisiko, Installationsprofil (``security:instance-profile``), Bewertung des Portals und weiterer
+   Instanzen (``security:report-instances``) über den Endpunkt ``securityreport/data``.
 
 .. _annex-security-keys:
 
@@ -755,3 +820,27 @@ Empfehlungen gelten für Standardinstallationen. Dort, wo nicht anders angegeben
      - Info
      - ``false`` (nur zur Fehlersuche)
      - ``false`` (nur zur Fehlersuche)
+   * - :ref:`allow-subscriber-user-access-page-settings <annex-security-portal>`
+     - portal.config
+     - Feature-Freischaltung
+     - Mittel
+     - ``false``; ``true`` nur, wenn Subscriber Portalseiten bearbeiten sollen
+     - Wie Internet
+   * - :ref:`security_allow_iframe_embedding <annex-security-portal>`
+     - portal.config
+     - Kompatibilitäts-Opt-out
+     - Mittel
+     - ``false``
+     - ``false``; ``true`` nur, wenn das Portal eingebettet werden muss
+   * - :ref:`header-authentication:use <annex-security-portal>`
+     - portal.config
+     - Feature-Freischaltung
+     - Hoch
+     - ``false``
+     - ``true`` nur hinter einem Reverse Proxy, der die Header selbst setzt
+   * - :ref:`ImpersonateUser <annex-security-legacy>`
+     - api.config, portal.config
+     - Feinjustierung
+     - Mittel
+     - Entfernen (wird ignoriert)
+     - Entfernen (wird ignoriert)

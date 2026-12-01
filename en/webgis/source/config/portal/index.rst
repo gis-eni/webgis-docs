@@ -140,6 +140,10 @@ Section ``Security``
        The host of the portal url and the api url are always allowed. Only ``http`` and ``https`` targets are permitted. Targets that are not allowed are not signed and the redirect is discarded. A leading ``*.`` also allows all subdomains. Only **your own** hosts should be entered. See :ref:`annex-security-redirects`.
 
        .. versionadded:: 8.26.4601
+   * - ``instance-profile``
+     - ``internet`` or ``intranet``. States how the portal is operated. The :ref:`security report <annex-security-report>` of the API then only shows the rating for this profile for the portal. Without an entry both ratings are shown.
+
+       .. versionadded:: 8.26.4901
 
 In addition, optional credentials for secured endpoints can be defined here, for example for clearing the (user) cache.
 These endpoints should be protected with a password to prevent unauthorized access.

@@ -422,7 +422,7 @@ Welche Instanzen über die CMS-Startseite zum Editieren angezeigt werden, kann �
 
        .. note::
 
-          Die jeweilige **API-Instanz** kann in der Konfiguration (``api.config``) unter ``datalinq => allowed-code-api-clients`` festlegen, **von welchen URLs DataLinq.Code-Editing erlaubt ist**. Ist die entsprechende **CMS-Instanz** dort nicht eingetragen, erscheint eine Fehlermeldung (*Invalid Client*).
+          Die jeweilige **API-Instanz** kann in der Konfiguration (``api.config``) unter ``datalinq => allowed-code-api-clients`` festlegen, **von welchen URLs DataLinq.Code-Editing erlaubt ist**. Ist die entsprechende **CMS-Instanz** dort nicht eingetragen, erscheint eine Fehlermeldung (*Invalid Client*). Ist dort keine URL eingetragen, funktioniert die Anmeldung nur, wenn CMS und API unter derselben Adresse (Schema, Host, Port) laufen.
    * - ``useAppPrefixFilters``
      - Wird diese Option auf ``true`` gesetzt, können die einzelnen **Endpoints** beim Start der **DataLinq.Code**-Anwendung gefiltert werden.  
 
