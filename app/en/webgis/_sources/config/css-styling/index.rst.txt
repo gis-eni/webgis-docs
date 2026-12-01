@@ -36,3 +36,4 @@ Depending on the application, different files are available:
    cms-css
    site-css
    examples-default-css
+   examples-portal-css
