@@ -1617,7 +1617,13 @@ DataLinq
           Dies gilt insbesondere für **WebGIS-Instanzen**, die auf verschiedene **Server verteilt** sind. 
 
    * - ``allowed-code-api-clients``
-     - Falls **Code-Bearbeitung** erlaubt ist, können hier die **URLs** der **autorisierten DataLinq.Code-Instanzen** angegeben werden (mit Komma getrennt). In einer WebGIS-Umgebung ist dies meist die URL zum **WebGIS CMS**. Falls eine nicht autorisierte DataLinq.Code-Instanz versucht, Änderungen vorzunehmen, wird eine Fehlermeldung ausgegeben.
+     - Falls **Code-Bearbeitung** erlaubt ist, können hier die **URLs** der **autorisierten DataLinq.Code-Instanzen** angegeben werden (mit Komma getrennt). In einer WebGIS-Umgebung ist dies meist die URL zum **WebGIS CMS**. Falls eine nicht autorisierte DataLinq.Code-Instanz versucht, Änderungen vorzunehmen, wird eine Fehlermeldung ausgegeben (*Invalid client*).
+
+       .. versionchanged:: 8.26.4901
+
+          Schema, Host und Port der Rücksprung-URL müssen exakt mit einem Eintrag übereinstimmen, der Pfad muss auf ganze Pfadsegmente passen (``https://my-server/cms`` erlaubt ``https://my-server/cms/...``, aber nicht ``https://my-server/cms-test``). Ist **kein Eintrag** angegeben, sind nur DataLinq.Code-Instanzen erlaubt, die unter **derselben Adresse (Schema, Host, Port)** wie die API laufen. Liegt das CMS auf einem anderen Host oder Port, muss dessen URL hier eingetragen werden. Laufen API und Client beide auf ``localhost`` (Entwicklung), wird der Port nicht verglichen.
+
+          Anmelde-Tokens für DataLinq.Code laufen nach 24 Stunden ab. Nach dem Update ist eine einmalige Neuanmeldung notwendig.
    * - ``initialize-sandbox-on-startup``
      - Gibt an, ob die **DataLinq-Sandbox** beim **Start der API** initialisiert oder upgedated werden soll.  
        Da die Sandbox nur Hilfe für die Entwicklung ist sollte sie nur auf **Entwicklungs- oder Testsystemen** initialisiert werden.
