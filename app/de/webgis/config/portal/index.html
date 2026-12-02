@@ -257,7 +257,11 @@
 </table>
 </section>
 <section id="abschnitt-security">
-<h2>Abschnitt <code class="docutils literal notranslate"><span class="pre">Security</span></code><a class="headerlink" href="#abschnitt-security" title="Link to this heading">¶</a></h2>
+<span id="portal-config-security"></span><h2>Abschnitt <code class="docutils literal notranslate"><span class="pre">Security</span></code><a class="headerlink" href="#abschnitt-security" title="Link to this heading">¶</a></h2>
+<div class="admonition seealso">
+<p class="admonition-title">Siehe auch</p>
+<p>Anhang <a class="reference internal" href="../../annex/security.html#annex-security"><span class="std std-ref">Sicherheitsmaßnahmen für das WebGIS Portal</span></a>: Überblick, Risikostufen und Empfehlungen für alle sicherheitsrelevanten Schlüssel.</p>
+</div>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 20.0%" />
@@ -287,6 +291,35 @@
 </div>
 </td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">accept-legacy-auth-cookie</span></code></p></td>
+<td><p>Standard: <code class="docutils literal notranslate"><span class="pre">false</span></code>. Das Anmelde-Cookie des Portals verwendet ein neues Format und enthält ein Ablaufdatum. Cookies im alten Format, die von älteren Versionen geschrieben wurden, werden nicht mehr akzeptiert; Benutzer müssen sich nach dem Update einmal neu anmelden. Mit <code class="docutils literal notranslate"><span class="pre">true</span></code> werden alte Cookies übergangsweise noch gelesen (das Ablaufdatum wird auch dabei geprüft). Das sollte nur für eine kurze Übergangszeit verwendet werden. Siehe <a class="reference internal" href="../../annex/security.html#annex-security-sessions"><span class="std std-ref">Sitzungen und Cookies</span></a>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 8.26.4601.</span></p>
+</div>
+</td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cookie-secure</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">auto</span></code> (Standard): Das Anmelde-Cookie des Portals erhält das <em>Secure</em>-Flag nur bei HTTPS-Aufrufen, Installationen über <code class="docutils literal notranslate"><span class="pre">http://localhost</span></code> oder ohne TLS funktionieren weiterhin. <code class="docutils literal notranslate"><span class="pre">always</span></code>: immer (nur mit HTTPS verwenden), <code class="docutils literal notranslate"><span class="pre">never</span></code>: nie. Das Cookie wird immer mit <em>HttpOnly</em> und <em>SameSite=Lax</em> gesetzt. Hinter einem TLS-terminierenden Reverse Proxy müssen die <code class="docutils literal notranslate"><span class="pre">X-Forwarded-*</span></code>-Header korrekt weitergegeben werden, damit <code class="docutils literal notranslate"><span class="pre">auto</span></code> HTTPS erkennt.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 8.26.4601.</span></p>
+</div>
+</td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">allowed-redirect-hosts</span></code></p></td>
+<td><p>Kommagetrennte Liste von Hosts, auf die eine Weiterleitung nach der Anmeldung (<code class="docutils literal notranslate"><span class="pre">/hmac?redirect=...</span></code>, z. B. für DataLinq-Seiten, wenn OpenID Connect oder Azure AD verwendet wird) zeigen darf. Beispiel: <code class="docutils literal notranslate"><span class="pre">reports.example.com,*.example.com</span></code></p>
+<p>Der Host der Portal-Url und der API-Url sind immer erlaubt. Es sind nur <code class="docutils literal notranslate"><span class="pre">http</span></code>- und <code class="docutils literal notranslate"><span class="pre">https</span></code>-Ziele zulässig. Nicht erlaubte Ziele werden nicht signiert und die Weiterleitung wird verworfen. Mit <code class="docutils literal notranslate"><span class="pre">*.</span></code> am Anfang werden auch alle Subdomains erlaubt. Es sollten nur <strong>eigene</strong> Hosts eingetragen werden. Siehe <a class="reference internal" href="../../annex/security.html#annex-security-redirects"><span class="std std-ref">Weiterleitungen nach der Anmeldung</span></a>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 8.26.4601.</span></p>
+</div>
+</td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">instance-profile</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">internet</span></code> oder <code class="docutils literal notranslate"><span class="pre">intranet</span></code>. Gibt an, wie das Portal betrieben wird. Der <a class="reference internal" href="../../annex/security.html#annex-security-report"><span class="std std-ref">Security-Bericht</span></a> der API zeigt für das Portal dann nur die Bewertung für dieses Profil. Ohne Eintrag werden beide Bewertungen angezeigt.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 8.26.4901.</span></p>
+</div>
+</td>
+</tr>
 </tbody>
 </table>
 <p>Zusätzlich können hier optionale Anmeldeinformationen für gesicherte Endpunkte definiert werden,
@@ -297,8 +330,16 @@ Die folgenden Schlüssel ermöglichen die Konfiguration dieser Anmeldeinformatio
 <span class="w">    </span><span class="nt">&lt;add</span><span class="w"> </span><span class="na">key=</span><span class="s">"secure-endpoint-url-password"</span><span class="w"> </span><span class="na">value=</span><span class="s">"****************************"</span><span class="w"> </span><span class="nt">/&gt;</span>
 <span class="w">    </span><span class="nt">&lt;add</span><span class="w"> </span><span class="na">key=</span><span class="s">"secure-endpoint-basicauth-username"</span><span class="w"> </span><span class="na">value=</span><span class="s">"admin"</span><span class="w"> </span><span class="nt">/&gt;</span>
 <span class="w">    </span><span class="nt">&lt;add</span><span class="w"> </span><span class="na">key=</span><span class="s">"secure-endpoint-basicauth-password"</span><span class="w"> </span><span class="na">value=</span><span class="s">"**************************************"</span><span class="w"> </span><span class="nt">/&gt;</span>
+
+<span class="w">    </span><span class="cm">&lt;!-- default: false. true disables the validation of TLS server certificates for outbound connections (not recommended) --&gt;</span>
+<span class="w">    </span><span class="nt">&lt;add</span><span class="w"> </span><span class="na">key=</span><span class="s">"allow-untrusted-server-certificates"</span><span class="w"> </span><span class="na">value=</span><span class="s">"false"</span><span class="w"> </span><span class="nt">/&gt;</span>
 <span class="nt">&lt;/section&gt;</span>
 </pre></div>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Geändert in Version 8.26.4301: </span>Serverzertifikate bei ausgehenden HTTPS-Verbindungen werden jetzt standardmäßig geprüft. Bei internen Diensten mit selbstsignierten Zertifikaten
+sollte die interne CA im Zertifikatsspeicher des Servers installiert werden. Nur wenn das nicht möglich ist, kann die Prüfung mit
+<code class="docutils literal notranslate"><span class="pre">allow-untrusted-server-certificates</span></code> auf <code class="docutils literal notranslate"><span class="pre">true</span></code> abgeschaltet werden (Sicherheitsrisiko: Man-in-the-Middle). Details siehe <a class="reference internal" href="../api/index.html#api-config-security-untrusted-certificates"><span class="std std-ref">Ausgehende TLS-Verbindungen (Serverzertifikate)</span></a>.</p>
 </div>
 </section>
 <section id="abschnitt-auswahllisten">
@@ -384,7 +425,7 @@ Beispiel: <code class="docutils literal notranslate"><span class="pre">Domäne\{
 </table>
 </section>
 <section id="abschnitt-subscriber-datenbank">
-<h2>Abschnitt <code class="docutils literal notranslate"><span class="pre">Subscriber</span> <span class="pre">Datenbank</span></code><a class="headerlink" href="#abschnitt-subscriber-datenbank" title="Link to this heading">¶</a></h2>
+<span id="portal-config-subscriber-db"></span><h2>Abschnitt <code class="docutils literal notranslate"><span class="pre">Subscriber</span> <span class="pre">Datenbank</span></code><a class="headerlink" href="#abschnitt-subscriber-datenbank" title="Link to this heading">¶</a></h2>
 <p>Die hier angegebenen Werte müssen mit denen in der <code class="docutils literal notranslate"><span class="pre">api.config</span></code> übereinstimmen.</p>
 <table class="docutils align-default">
 <colgroup>
@@ -429,7 +470,11 @@ Beispiel: <code class="docutils literal notranslate"><span class="pre">Domäne\{
 </table>
 </section>
 <section id="abschnitt-advanced-security">
-<h2>Abschnitt <code class="docutils literal notranslate"><span class="pre">Advanced</span> <span class="pre">Security</span></code><a class="headerlink" href="#abschnitt-advanced-security" title="Link to this heading">¶</a></h2>
+<span id="portal-config-advanced-security"></span><h2>Abschnitt <code class="docutils literal notranslate"><span class="pre">Advanced</span> <span class="pre">Security</span></code><a class="headerlink" href="#abschnitt-advanced-security" title="Link to this heading">¶</a></h2>
+<div class="admonition seealso">
+<p class="admonition-title">Siehe auch</p>
+<p>Anhang <a class="reference internal" href="../../annex/security.html#annex-security-cors"><span class="std std-ref">Portal-CORS</span></a> und <a class="reference internal" href="../../annex/cors.html#annex-cors"><span class="std std-ref">CORS und der HMAC-Endpunkt</span></a> sowie <a class="reference internal" href="../../annex/security.html#annex-security-keys"><span class="std std-ref">Übersicht aller sicherheitsrelevanten Schlüssel</span></a>.</p>
+</div>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 20.0%" />

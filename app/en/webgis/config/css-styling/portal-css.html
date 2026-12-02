@@ -145,6 +145,7 @@
 <li class="toctree-l3"><a class="reference internal" href="cms-css.html"><code class="docutils literal notranslate"><span class="pre">cms.css</span></code> - Styling the CMS interface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="site-css.html"><code class="docutils literal notranslate"><span class="pre">site.css</span></code> - Logo and navbar</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples-default-css.html"><code class="docutils literal notranslate"><span class="pre">default.css</span></code> - Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples-portal-css.html"><code class="docutils literal notranslate"><span class="pre">portal.css</span></code> – Examples for the Portal Page</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../authentication/index.html">Authentication</a></li>
@@ -171,11 +172,13 @@
 It is mainly used to add a <strong>company logo to the navigation bar</strong>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Since the portal navbar and logos can now also be adjusted through <code class="docutils literal notranslate"><span class="pre">site.css</span></code> for all WebGIS applications,
-see <a class="reference internal" href="site-css.html"><span class="doc">site.css - Logo and navbar</span></a>, the use of <code class="docutils literal notranslate"><span class="pre">portal.css</span></code> is now mostly obsolete and remains mainly for backward compatibility.
-The one remaining use case is customizing the logo in the navigation bar for a specific portal page (i.e. when
-several portal pages exist that each need a different logo).
-In that case <code class="docutils literal notranslate"><span class="pre">portal.css</span></code> applies at the portal level and overrides <code class="docutils literal notranslate"><span class="pre">site.css</span></code> at the global level.</p>
+<p>The navbar and logos can also be adjusted through <code class="docutils literal notranslate"><span class="pre">site.css</span></code> for all WebGIS applications,
+see <a class="reference internal" href="site-css.html"><span class="doc">site.css - Logo and navbar</span></a>. <code class="docutils literal notranslate"><span class="pre">portal.css</span></code> applies at the portal level and overrides <code class="docutils literal notranslate"><span class="pre">site.css</span></code> at the
+global level, e.g. when several portal pages exist that each need a different logo.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 8.26.4901: </span>The <code class="docutils literal notranslate"><span class="pre">portal.css</span></code> of a portal page can also be used to customize the layout of the portal page
+(sidebar, header, banner, heading), see <a class="reference internal" href="examples-portal-css.html"><span class="doc">portal.css – Examples for the Portal Page</span></a>.</p>
 </div>
 <section id="location">
 <h2>Location<a class="headerlink" href="#location" title="Link to this heading">¶</a></h2>

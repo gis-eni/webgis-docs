@@ -422,7 +422,7 @@ Welche Instanzen über die CMS-Startseite zum Editieren angezeigt werden, kann �
 
        .. note::
 
-          Die jeweilige **API-Instanz** kann in der Konfiguration (``api.config``) unter ``datalinq => allowed-code-api-clients`` festlegen, **von welchen URLs DataLinq.Code-Editing erlaubt ist**. Ist die entsprechende **CMS-Instanz** dort nicht eingetragen, erscheint eine Fehlermeldung (*Invalid Client*).
+          Die jeweilige **API-Instanz** kann in der Konfiguration (``api.config``) unter ``datalinq => allowed-code-api-clients`` festlegen, **von welchen URLs DataLinq.Code-Editing erlaubt ist**. Ist die entsprechende **CMS-Instanz** dort nicht eingetragen, erscheint eine Fehlermeldung (*Invalid Client*). Ist dort keine URL eingetragen, funktioniert die Anmeldung nur, wenn CMS und API unter derselben Adresse (Schema, Host, Port) laufen.
    * - ``useAppPrefixFilters``
      - Wird diese Option auf ``true`` gesetzt, können die einzelnen **Endpoints** beim Start der **DataLinq.Code**-Anwendung gefiltert werden.  
 
@@ -469,6 +469,8 @@ Wenn externe Dienste eingebunden werden, kann für den Zugriff ein **Proxy-Serve
       }
    }
 
+.. _cms-config-settings-security:
+
 Übersicht der wichtigsten Konfigurationsparameter
 -------------------------------------------------
 
@@ -495,6 +497,19 @@ Wenn externe Dienste eingebunden werden, kann für den Zugriff ein **Proxy-Serve
        - Im Feld ``ignore`` können mehrere Regeln durch ``;`` getrennt angegeben werden. Wenn der aufgerufene Server mit einer dieser Zeichenketten beginnt, wird der Proxy ignoriert.  
        - Auch **reguläre Ausdrücke** können hier verwendet werden.
 
+   * - ``allow_untrusted_server_certificates``
+     - ``true`` / ``false`` (Standard: ``false``)
+
+       .. versionadded:: 8.26.4301
+
+       Serverzertifikate bei ausgehenden HTTPS-Verbindungen werden standardmäßig geprüft. Bei internen Diensten mit selbstsignierten Zertifikaten
+       sollte die interne CA im Zertifikatsspeicher des Servers installiert werden. Nur wenn das nicht möglich ist, kann die Prüfung mit ``true`` abgeschaltet werden.
+
+       .. danger::
+
+          Mit ``true`` werden **alle** Serverzertifikate akzeptiert. Verbindungen können dadurch abgehört oder manipuliert werden (Man-in-the-Middle).
+
+       Siehe auch Anhang :ref:`annex-security-tls`.
 
 .. _cms-config-mcp-config:
 

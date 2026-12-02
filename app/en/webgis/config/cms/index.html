@@ -642,7 +642,7 @@ If multiple WebGIS instances are operated behind a load balancer, the XML file c
 <td><p>An <strong>array</strong> in which multiple <strong>DataLinq API instances</strong> can be defined. If one of these instances is called via the <strong>CMS start page</strong>, a login window appears. There you must log in with a <strong>subscriber</strong> for the respective API instance.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The respective <strong>API instance</strong> can specify in its configuration (<code class="docutils literal notranslate"><span class="pre">api.config</span></code>) under <code class="docutils literal notranslate"><span class="pre">datalinq</span> <span class="pre">=&gt;</span> <span class="pre">allowed-code-api-clients</span></code> <strong>from which URLs DataLinq.Code editing is allowed</strong>. If the corresponding <strong>CMS instance</strong> is not entered there, an error message appears (<em>Invalid Client</em>).</p>
+<p>The respective <strong>API instance</strong> can specify in its configuration (<code class="docutils literal notranslate"><span class="pre">api.config</span></code>) under <code class="docutils literal notranslate"><span class="pre">datalinq</span> <span class="pre">=&gt;</span> <span class="pre">allowed-code-api-clients</span></code> <strong>from which URLs DataLinq.Code editing is allowed</strong>. If the corresponding <strong>CMS instance</strong> is not entered there, an error message appears (<em>Invalid Client</em>). If no URL is entered there, login only works if the CMS and the API run under the same address (scheme, host, port).</p>
 </div>
 </td>
 </tr>
@@ -686,8 +686,8 @@ If multiple WebGIS instances are operated behind a load balancer, the XML file c
 <span class="p">}</span>
 </pre></div>
 </div>
-<section id="id1">
-<h3>Overview of the most important configuration parameters<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h3>
+<section id="cms-config-settings-security">
+<span id="id1"></span><h3>Overview of the most important configuration parameters<a class="headerlink" href="#cms-config-settings-security" title="Link to this heading">¶</a></h3>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 20.0%" />
@@ -716,6 +716,20 @@ This allows you to track which users made changes in the CMS, and when and by wh
 <li><p>In the <code class="docutils literal notranslate"><span class="pre">ignore</span></code> field, multiple rules can be specified separated by <code class="docutils literal notranslate"><span class="pre">;</span></code>. If the called server starts with one of these strings, the proxy is ignored.</p></li>
 <li><p><strong>Regular expressions</strong> can also be used here.</p></li>
 </ul>
+</td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">allow_untrusted_server_certificates</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code> / <code class="docutils literal notranslate"><span class="pre">false</span></code> (default: <code class="docutils literal notranslate"><span class="pre">false</span></code>)</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 8.26.4301.</span></p>
+</div>
+<p>Server certificates of outbound HTTPS connections are validated by default. For internal services with self-signed certificates,
+the internal CA should be installed in the certificate store of the server. Only if this is not possible, the validation can be turned off with <code class="docutils literal notranslate"><span class="pre">true</span></code>.</p>
+<div class="admonition danger">
+<p class="admonition-title">Danger</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">true</span></code>, <strong>all</strong> server certificates are accepted. Connections can then be intercepted or manipulated (man-in-the-middle).</p>
+</div>
+<p>See also annex <a class="reference internal" href="../../annex/security.html#annex-security-tls"><span class="std std-ref">Outbound TLS connections</span></a>.</p>
 </td>
 </tr>
 </tbody>
@@ -939,7 +953,7 @@ and added separated by commas:</p>
 </ul>
 </li>
 <li><a class="reference internal" href="#file-config-settings-config">File <code class="docutils literal notranslate"><span class="pre">_config/settings.config</span></code></a><ul>
-<li><a class="reference internal" href="#id1">Overview of the most important configuration parameters</a></li>
+<li><a class="reference internal" href="#cms-config-settings-security">Overview of the most important configuration parameters</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#file-config-mcp-config">File <code class="docutils literal notranslate"><span class="pre">_config/mcp.config</span></code></a></li>

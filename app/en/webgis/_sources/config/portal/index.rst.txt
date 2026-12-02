@@ -96,8 +96,14 @@ Section ``General``
    * - ``portal-name-url``
      - URL of the portal operator's website. Opened when the user clicks the title bar text.
 
+.. _portal-config-security:
+
 Section ``Security``
 ====================
+
+.. seealso::
+
+   Annex :ref:`annex-security`: overview, risk levels and recommendations for all security-relevant keys.
 
 .. list-table::
    :widths: 20 80
@@ -120,6 +126,25 @@ Section ``Security``
 
           This value should only be set to ``true`` in local or offline environments, for example for test purposes. Even for intranet applications, encrypted SSL connections are recommended today.
 
+   * - ``accept-legacy-auth-cookie``
+     - Default: ``false``. The login cookie of the portal uses a new format and contains an expiry date. Cookies in the old format written by older versions are no longer accepted; users have to sign in once again after the update. With ``true``, old cookies are still read for a transition period (the expiry date is checked as well). This should only be used for a short transition period. See :ref:`annex-security-sessions`.
+
+       .. versionadded:: 8.26.4601
+   * - ``cookie-secure``
+     - ``auto`` (default): The login cookie of the portal gets the *Secure* flag only for HTTPS requests; installations over ``http://localhost`` or without TLS keep working. ``always``: always (use only with HTTPS), ``never``: never. The cookie is always set with *HttpOnly* and *SameSite=Lax*. Behind a TLS-terminating reverse proxy the ``X-Forwarded-*`` headers must be forwarded correctly so that ``auto`` detects HTTPS.
+
+       .. versionadded:: 8.26.4601
+   * - ``allowed-redirect-hosts``
+     - Comma-separated list of hosts a redirect after login (``/hmac?redirect=...``, e.g. for DataLinq pages when OpenID Connect or Azure AD is used) may point to. Example: ``reports.example.com,*.example.com``
+
+       The host of the portal url and the api url are always allowed. Only ``http`` and ``https`` targets are permitted. Targets that are not allowed are not signed and the redirect is discarded. A leading ``*.`` also allows all subdomains. Only **your own** hosts should be entered. See :ref:`annex-security-redirects`.
+
+       .. versionadded:: 8.26.4601
+   * - ``instance-profile``
+     - ``internet`` or ``intranet``. States how the portal is operated. The :ref:`security report <annex-security-report>` of the API then only shows the rating for this profile for the portal. Without an entry both ratings are shown.
+
+       .. versionadded:: 8.26.4901
+
 In addition, optional credentials for secured endpoints can be defined here, for example for clearing the (user) cache.
 These endpoints should be protected with a password to prevent unauthorized access.
 The following keys enable the configuration of these credentials:
@@ -131,7 +156,15 @@ The following keys enable the configuration of these credentials:
       <add key="secure-endpoint-url-password" value="****************************" />
       <add key="secure-endpoint-basicauth-username" value="admin" />
       <add key="secure-endpoint-basicauth-password" value="**************************************" />
+
+      <!-- default: false. true disables the validation of TLS server certificates for outbound connections (not recommended) -->
+      <add key="allow-untrusted-server-certificates" value="false" />
    </section>
+
+.. versionchanged:: 8.26.4301
+   Server certificates of outbound HTTPS connections are now validated by default. For internal services with self-signed certificates,
+   the internal CA should be installed in the certificate store of the server. Only if this is not possible, the validation can be turned off by
+   setting ``allow-untrusted-server-certificates`` to ``true`` (security risk: man-in-the-middle). For details see :ref:`api-config-security-untrusted-certificates`.
 
 Section ``Selection lists``
 ===========================
@@ -197,6 +230,8 @@ The values entered here must match those in ``api.config``.
 
        Example: ``localhost:6379`` for Redis or a time value in seconds for in-app caching (for example ``3600``)
 
+.. _portal-config-subscriber-db:
+
 Section ``Subscriber database``
 ===============================
 
@@ -227,8 +262,14 @@ Section ``Urls``
    * - ``portal-url``
      - URL of the portal, as visible to the user. This is used, for example, to generate links for sharing maps.
 
+.. _portal-config-advanced-security:
+
 Section ``Advanced Security``
 =============================
+
+.. seealso::
+
+   Annex :ref:`annex-security-cors` and :ref:`annex-cors` as well as :ref:`annex-security-keys`.
 
 .. list-table::
    :widths: 20 80

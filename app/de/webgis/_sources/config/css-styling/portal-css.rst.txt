@@ -9,12 +9,13 @@ Navigationsleiste** einzubinden.
 
 .. note::
 
-    Die für alle WebGIS-Anwendung Navbar und Logos über die ``site.css`` angepasst werden können,
-    siehe :doc:`site-css`, ist die Verwendung der ``portal.css`` mittlerweile fast obsolet und 
-    nur noch aus gründen der Abwärtskompatibilität vorhanden. Einziger Anwendungsfall ist die Anpassung des Logos 
-    in der Navigationsleiste einer bestimmten Portal Seite (also wenn mehrere Portal Seiten existieren,
-    die ein unterschiedliches Logo benötigen).
-    Hier greift dann die ``portal.css`` auf Portal-Ebene und überschreibt die ``site.css`` auf globaler Ebene.
+    Navbar und Logos können für alle WebGIS-Anwendungen auch über die ``site.css`` angepasst werden,
+    siehe :doc:`site-css`. Die ``portal.css`` greift auf Portal-Ebene und überschreibt die ``site.css``
+    auf globaler Ebene, z. B. wenn mehrere Portal Seiten existieren, die ein unterschiedliches Logo benötigen.
+
+.. versionchanged:: 8.26.4901
+    Über die ``portal.css`` einer Portalseite kann auch das Layout der Portalseite angepasst werden
+    (Sidebar, Kopfzeile, Banner, Überschrift), siehe :doc:`examples-portal-css`.
     
 Ablageort
 ---------

@@ -108,6 +108,8 @@ To reduce the number of accesses to the **cache database** (since it is accessed
        - For **Redis**, e.g. ``localhost:6379``.
        - For **InApp**, this specifies the time in seconds for which a value should be kept in the side cache (e.g. ``3600`` for one hour).
 
+.. _api-config-subscriber-db:
+
 Section ``Subscriber Database``
 ----------------------------------
 
@@ -126,8 +128,14 @@ For storage in the file system, the connection string can be specified as follow
    * - ``subscriber-admins``
      - List of **administrator subscriber names**, separated by commas (e.g. ``admin``). These users can manage other profiles (delete, change, etc.).
 
+.. _api-config-subscriber-registration:
+
 Section ``Subscriber Registration``
 -------------------------------------
+
+.. seealso::
+
+   Annex :ref:`annex-security-subscriber-login`: recommendations for internet and intranet.
 
 .. list-table::
    :widths: 20 80
@@ -1072,6 +1080,76 @@ user is no longer inserted into the SQL query unchecked:
    If further characters should be allowed in the search term (e.g. ``=`` or ``*``), the
    expression has to be adjusted. Quotes are always escaped, regardless of this setting.
 
+.. _api-config-dynamic-content:
+
+Section ``Dynamic Content``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. seealso::
+
+   Annex :ref:`annex-security-dynamic-content`.
+
+Applies to the **dynamic content** of the map (GeoRSS, GeoJSON, API queries) that the viewer loads via
+the ``DynamicContentProxy`` of the WebGIS API. The protection consists of two parts:
+
+* **Securing the download (SSRF protection):** Only ``http`` and ``https`` without user information in
+  the URL are allowed. The server resolves the host and rejects targets that point to loopback, private,
+  link-local (e.g. cloud metadata ``169.254.169.254``) or other non-public addresses. Redirects are
+  checked again at every step. A timeout and a maximum response size also apply. Certificates are
+  validated.
+* **Signing URLs:** The API signs the URLs of dynamic content when a map is loaded (saved maps,
+  publications) or when a tool returns dynamic content. The proxy only downloads signed URLs. Maps with
+  unsigned URLs cannot be saved or shared (error message); the map then has to be reloaded
+  (which signs it) and saved again. When publishing (MapBuilder, trusted map authors) unsigned URLs are
+  signed instead. Presentation variants in the table of contents with the display style
+  ``DynamicContentMarker`` are not affected: the client only passes ``serviceId@queryId``, the server
+  checks the query and the user's permission.
+
+.. code-block:: xml
+
+    <section name="dynamic-content">
+      <add key="allow-hosts" value="" />
+      <add key="timeout-seconds" value="20" />
+      <add key="max-response-bytes" value="52428800" />
+      <add key="max-redirects" value="5" />
+      <add key="allow-unsigned" value="false" />
+    </section>
+
+.. list-table::
+   :widths: 30 70
+   :header-rows: 1
+
+   * - **Attribute**
+     - **Description**
+   * - ``allow-hosts`` *(optional)*
+     - Comma-separated list of host names (or patterns like ``*.my-domain.com``) that may also point to
+       internal (non-public) addresses. Only required for internal GeoJSON/GeoRSS sources. Default:
+       empty (public targets only).
+   * - ``timeout-seconds`` *(optional)*
+     - Timeout of the download in seconds. Default: ``20``.
+   * - ``max-response-bytes`` *(optional)*
+     - Maximum response size in bytes. Default: ``52428800`` (50 MB).
+   * - ``max-redirects`` *(optional)*
+     - Maximum number of redirects that are followed. Every target is checked again. Default: ``5``.
+   * - ``allow-unsigned`` *(optional)*
+     - ``true``: the proxy also processes URLs without a valid signature. This is only necessary if maps
+       are not loaded via the API, e.g. maps created by the MapBuilder as static HTML or dynamic content
+       set in ``custom.js``. Default: ``false`` (signed URLs only).
+
+.. versionadded:: 8.26.4301
+
+.. warning::
+
+   **Change of existing behavior:** Internal sources have to be added to ``allow-hosts``, certificates
+   are validated and ``UrlInputRedirections`` no longer apply to these downloads. Maps with unsigned
+   dynamic content (see ``allow-unsigned``) no longer load it by default.
+
+.. versionchanged:: 8.26.4801
+
+   The URLs are signed with an HMAC signature. Older signatures (e.g. in saved maps or MapBuilder HTML)
+   remain valid and are renewed when a map is loaded. If several instances of different versions share the
+   same storage, older versions do not load the dynamic content of maps that were saved with this version.
+
 Section ``Secured Tiles``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -1140,8 +1218,14 @@ The configuration is done in the optional *section* ``proxy`` in ``api.config``:
    * - ``ignore`` *(optional)*
      - List of **rules** used to **exclude** certain servers from the proxy. Multiple rules can be specified separated by ``;``. **Regular expressions** are also possible.
 
+.. _api-config-security:
+
 Security
 --------
+
+.. seealso::
+
+   Annex :ref:`annex-security`: overview, risk levels and recommendations for all security-relevant keys.
 
 .. code-block:: xml
 
@@ -1152,6 +1236,13 @@ Security
       <add key="secure-endpoint-url-password" value="****************************" />
       <add key="secure-endpoint-basicauth-username" value="admin" />
       <add key="secure-endpoint-basicauth-password" value="**************************************" />
+
+      <!-- default: false. true disables the validation of TLS server certificates for outbound connections (not recommended) -->
+      <add key="allow-untrusted-server-certificates" value="false" />
+
+      <!-- optional: security report -->
+      <add key="instance-profile" value="internet" />  <!-- internet | intranet -->
+      <add key="report-instances" value="Staging API|https://staging.example.com/api, Staging Portal|https://staging.example.com/portal" />
   </section>
 
 For special scenarios, e.g. when the WebGIS API serves exclusively as a **backend for another application**
@@ -1160,7 +1251,7 @@ This can be done via the following setting ``disable-anti-forgery`` in ``api.con
 
 Furthermore, **credentials** for protected endpoints (e.g. for **clearing the cache**) can also be stored here.
 
-* **``secure-endpoint-url-password``**: A **URL password** that must be passed as the **query parameter ``pww=***``** in the URL to gain access to the protected endpoint.
+* **``secure-endpoint-url-password``**: A **URL password** that must be passed as the **query parameter ``pwd=***``** in the URL to gain access to the protected endpoint.
 * **``secure-endpoint-basicauth-username``** and **``secure-endpoint-basicauth-password``**: A **user name** and **password** for **HTTP Basic Authentication**, required for access to the protected endpoint.
 
 .. note::
@@ -1178,6 +1269,255 @@ Furthermore, **credentials** for protected endpoints (e.g. for **clearing the ca
   After an upload, the cache is automatically reloaded, so calling ``cache/clear`` is not necessary in this case. Nevertheless, the endpoint should absolutely
   be protected in publicly accessible instances, to prevent misuse.
 
+The following keys are used for the :ref:`security report <annex-security-report>`:
+
+* **``instance-profile``**: ``internet`` or ``intranet``. States how the instance is operated. The security report and the
+  startup log then only show the rating for this profile. Without an entry both ratings are shown.
+* **``report-instances``**: further WebGIS API or portal instances whose rating is shown in the security report of this API.
+  Multiple entries are separated by commas, each entry has the form ``Name|URL`` (the name is optional), e.g.
+  ``Staging API|https://staging.example.com/api, Staging Portal|https://staging.example.com/portal, Production API|https://www.example.com/api``.
+  The instances must use the same crypto keys and have the credentials for secured endpoints configured.
+
+.. warning::
+
+   The API sends a short-lived admin token to every URL in ``report-instances``. Only enter own, trusted instances,
+   preferably with ``https``.
+
+.. versionadded:: 8.26.4901
+
+   ``instance-profile`` and ``report-instances``.
+
+.. _api-config-security-untrusted-certificates:
+
+Outbound TLS connections (server certificates)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. versionchanged:: 8.26.4301
+   The WebGIS API now validates server certificates of outbound HTTPS connections (map services, ArcGIS, WMS, ...) by default.
+   Previously, every certificate was accepted.
+
+If internal services use **self-signed certificates** or certificates of an **internal CA**, connections fail with a TLS error after the update.
+The recommended solution is to install the internal CA certificates in the **certificate store of the server** (Trusted Root Certification Authorities).
+
+Only if this is not possible, the validation can be turned off with the key ``allow-untrusted-server-certificates`` in the *section* ``security``:
+
+.. code-block:: xml
+
+  <section name="security">
+      <add key="allow-untrusted-server-certificates" value="true" /> <!-- default: false -->
+  </section>
+
+.. danger::
+
+  With ``true``, **all** server certificates are accepted. Outbound connections can then be intercepted or manipulated (man-in-the-middle).
+  Use this setting only for legacy services in trusted networks.
+
+.. _api-config-security-subscriber-login:
+
+Subscriber login
+~~~~~~~~~~~~~~~~
+
+.. versionadded:: 8.26.4502
+
+.. seealso::
+
+   Annex :ref:`annex-security-subscriber-login` and :ref:`annex-security-keys`.
+
+Map authors and administrators (*subscribers*) log in to the WebGIS API via ``/Subscribers/Login``.
+If the API is reachable from the internet, the following measures protect this login. They are active by default and can be adjusted
+in the ``security`` *section*. All keys are optional, the values in the example are the defaults:
+
+.. code-block:: xml
+
+  <section name="security">
+      <!-- login cookie and session -->
+      <add key="cookie-secure" value="auto" />
+      <add key="session-max-lifetime-minutes" value="480" />
+      <add key="session-idle-timeout-minutes" value="0" />
+
+      <!-- password rules (only for new/changed passwords) -->
+      <add key="password-min-length" value="12" />
+      <add key="password-required-character-classes" value="0" />
+      <add key="password-blocklist-file" value="" />
+
+      <!-- brute force protection -->
+      <add key="login-captcha-after-failed-attempts" value="3" />
+      <add key="login-lockout-after-failed-attempts" value="10" />
+      <add key="login-lockout-minutes" value="1,5,15" />
+      <add key="login-failed-attempts-reset-minutes" value="60" />
+      <add key="login-ip-max-failed-attempts" value="30" />
+      <add key="login-ip-window-minutes" value="15" />
+      <add key="login-throttle-redis-connectionstring" value="" />
+      <add key="captcha-lifetime-minutes" value="5" />
+      <add key="password-verification-cache-seconds" value="300" />
+
+      <!-- two-factor authentication -->
+      <add key="mfa-required" value="none" />
+      <add key="mfa-issuer" value="WebGIS" />
+  </section>
+
+.. list-table::
+   :widths: 30 70
+   :header-rows: 1
+
+   * - **Attribute**
+     - **Description**
+   * - ``cookie-secure``
+     - ``auto`` (default): the login cookie gets the *Secure* flag only for HTTPS requests, so local installations via ``http://localhost`` keep working.
+       ``always``: always (use with HTTPS only), ``never``: never.
+   * - ``session-max-lifetime-minutes``
+     - Maximum duration of a login, regardless of activity. ``0`` = unlimited (not recommended).
+   * - ``session-idle-timeout-minutes``
+     - Logout after this period without activity. ``0`` = disabled.
+   * - ``password-min-length``
+     - Minimum length of new or changed passwords. Existing passwords remain valid.
+   * - ``password-required-character-classes``
+     - Number (``0`` - ``4``) of required character classes (lowercase, uppercase, digit, special character).
+       ``0`` = no requirement. Recommended is a sufficient length combined with the blocklist.
+   * - ``password-blocklist-file``
+     - Optional text file with blocked passwords (one password per line), in addition to the built-in list of common passwords.
+       Relative paths are resolved against the application directory of the API.
+   * - ``login-captcha-after-failed-attempts``
+     - After this number of failed attempts (per username or client IP), a captcha must be solved as well. ``0`` = always show a captcha.
+   * - ``login-lockout-after-failed-attempts``
+     - After this number of failed attempts, the username is temporarily locked. ``0`` = no lockout.
+   * - ``login-lockout-minutes``
+     - Lockout duration in minutes, escalating with every further failed attempt. The last value repeats.
+   * - ``login-failed-attempts-reset-minutes``
+     - Failed attempts of a username are reset after this period without further failures.
+   * - ``login-ip-max-failed-attempts``
+     - Failed attempts per client IP within ``login-ip-window-minutes`` after which every login from this IP requires a captcha and is slowed down
+       (no hard block). ``0`` = disabled.
+   * - ``login-ip-window-minutes``
+     - Time window for ``login-ip-max-failed-attempts``.
+   * - ``login-throttle-redis-connectionstring``
+     - Optional: with multiple instances (load balancing), failed attempts can be shared via **Redis**. Empty = in the memory of each instance.
+   * - ``captcha-lifetime-minutes``
+     - Validity of a captcha. Each captcha can only be used once.
+   * - ``password-verification-cache-seconds``
+     - Successful password verifications for *Basic Authentication* and *DataLinq* are cached for this period, because password hashing is
+       intentionally expensive. ``0`` = disabled.
+   * - ``mfa-required``
+     - Who must use **two-factor authentication**: ``none`` (default, optional for everyone), ``admins`` or ``all``.
+       Affected subscribers are guided through the setup at their next login.
+   * - ``mfa-issuer``
+     - Name under which the entry is shown in the authenticator app.
+
+.. _api-config-security-password-rules:
+
+**Password rules**
+
+In addition to the minimum length, new passwords are checked against a list of common passwords (and optionally ``password-blocklist-file``).
+Passwords containing the username, first name, last name or email address, and trivial patterns (e.g. ``aaaaaaaaaaaa`` or ``123456789012``)
+are not allowed. Existing passwords remain valid; the rules only apply when a password is created or changed.
+
+The default password ``webgisauthor`` of the initial installation can no longer be set as a new password. A subscriber logging in with it
+must change the password immediately (see :ref:`hardening-default-passwords`).
+
+.. _api-config-security-mfa:
+
+**Two-factor authentication (MFA)**
+
+After logging in, subscribers can set up two-factor authentication with an authenticator app (TOTP, e.g. Microsoft or Google Authenticator) on the **Account** page
+and receive recovery codes. On the same page, every subscriber can also change their own password (the current password is required).
+Administrators can reset the two-factor authentication of a subscriber.
+
+.. important::
+
+  If the subscribers are stored in a **SQL database**, run the **Setup** page of the API once after the update. It creates the table
+  ``webgis_api_subscriber_mfa``. As long as the table is missing, the login works as before, but two-factor authentication is greyed out
+  with a corresponding hint. A file-based subscriber database needs no migration.
+
+.. note::
+
+  * *Basic Authentication* and *DataLinq* access still use only username and password (without a second factor).
+  * The MFA secrets are encrypted with the crypto key of the API. If this key changes, the two-factor authentication of the subscribers must be reset.
+  * After updating to this version, all subscribers have to log in again once.
+
+.. _api-config-security-custom-services:
+
+Custom services
+~~~~~~~~~~~~~~~
+
+.. versionadded:: 8.26.4801
+
+.. seealso::
+
+   Annex :ref:`annex-security-custom-services`.
+
+With ``webgis.usability.allowAddCustomServices`` (``custom.js``), users can add their own WMS/ArcGIS services to the map via a URL
+in the viewer. The API requests these services itself. For this to work, the API must also allow it:
+
+.. code-block:: xml
+
+  <section name="security">
+      <add key="allow-custom-services" value="false" />
+      <add key="custom-services-allow-hosts" value="" />
+  </section>
+
+.. list-table::
+   :widths: 30 70
+   :header-rows: 1
+
+   * - **Attribute**
+     - **Description**
+   * - ``allow-custom-services``
+     - ``false`` (default): the API rejects custom services, even if the option is enabled in the viewer.
+       ``true``: custom services are allowed. The host of the service URL must then resolve to **public** addresses;
+       ``localhost``, private, loopback and link-local addresses (e.g. ``10.*``, ``192.168.*``, ``169.254.*``) are rejected.
+   * - ``custom-services-allow-hosts``
+     - Hosts that are allowed without this address check, e.g. internal map servers in the intranet. Separated by ``;`` or ``,``.
+       Exact host names (``gis.intern.company.local``) and subdomain patterns (``*.intern.company.local``) are allowed.
+       ``*`` allows all hosts (not recommended).
+
+The existing ``security-add-custom-services-host-blacklist`` (see :ref:`annex-security-custom-services`) still applies
+in addition, to block public hosts as well. ``forbidden`` still disables custom services completely.
+
+.. important::
+
+  Previously, custom services were possible without a server-side opt-in. After the update, ``allow-custom-services``
+  must be set to ``true`` if the feature is used in the viewer. Internal services must additionally be added to
+  ``custom-services-allow-hosts``.
+
+.. _api-config-security-visfilter:
+
+Presentation filters (visfilter)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. versionadded:: 8.26.4801
+
+.. seealso::
+
+   Annex :ref:`annex-security-visfilter`.
+
+Values from URL parameters (``[url-parameter:...]``) in presentation filters are validated on the server before they are
+inserted into the SQL WHERE clause:
+
+.. code-block:: xml
+
+  <section name="security">
+      <add key="visfilter-value-validation" value="strict" />
+  </section>
+
+.. list-table::
+   :widths: 30 70
+   :header-rows: 1
+
+   * - **Attribute**
+     - **Description**
+   * - ``visfilter-value-validation``
+     - ``strict`` (default): values inside ``'...'`` are escaped, values outside quotes may only contain letters, digits and
+       ``_ . , : -``. The resulting clause must not contain ``;``, ``--`` or comments and must have balanced
+       parentheses/quotes.
+       ``legacy``: previous unvalidated insertion (only as a temporary workaround; the security report rates this as a deviation).
+
+.. important::
+
+  Parameter values without quotes containing spaces, parentheses, ``=``, ``%`` or ``/`` as well as filter templates with
+  comments or ``;`` are rejected after the update. Adjust the template or value, or temporarily set ``legacy``.
+
+.. _api-config-middleware:
+
 Middleware
 ----------
 
@@ -1194,7 +1534,18 @@ e.g. **logging**, **forwarding** or **security checks**.
       <!-- logs the original client IP and protocol information in the API logs (information level) -->
       <!-- should only be enabled if use-x-forwarded-headers is true and the API is behind a reverse proxy -->
       <add key="use-x-forwarded-headers-logging" value="true" />
+      <!-- optional: trusted reverse proxies, default: loopback only -->
+      <add key="x-forwarded-known-proxies" value="10.0.0.5,10.0.0.6" />
+      <add key="x-forwarded-known-networks" value="10.0.0.0/8" />
   </section>
+
+.. versionadded:: 8.26.4502
+   ``x-forwarded-known-proxies`` and ``x-forwarded-known-networks``
+
+The *X-Forwarded* headers are only accepted from trusted proxies, by default only from ``localhost``. If the reverse proxy runs on another server,
+its IP addresses (``x-forwarded-known-proxies``, comma separated) or networks in CIDR notation (``x-forwarded-known-networks``) must be specified.
+Otherwise the API sees the IP address of the proxy instead of the client, which among other things weakens the brute force protection of the
+:ref:`subscriber login <api-config-security-subscriber-login>` (failed attempts per client IP).
 
 HttpClient
 ----------
@@ -1224,6 +1575,8 @@ HttpClient
        when printing large paper formats and resolutions, take longer than 100 seconds.
        When printing, WebGIS always waits a maximum of 100 seconds for a service, regardless of what is
        configured in the CMS. If a higher value is configured in the CMS, it must also be set here.
+
+.. _api-config-datalinq:
 
 DataLinq
 --------
@@ -1277,7 +1630,7 @@ This section specifies whether **DataLinq** is offered by a **WebGIS API instanc
 
        .. danger::
 
-          For **security reasons**, this should only be enabled for **local or intranet instances**. On **production systems**, DataLinq should only be used as **read-only**.
+          For **security reasons**, this should only be enabled in the **development environment**, never on the **internet**. On **production systems**, DataLinq should only be used as **read-only** (see :ref:`annex-security-datalinq`).
    * - ``razor-engine``
      - Specifies which **Razor engine** is used. By default this is the **DataLinqLanguageEngineRazor** (``default``).
        The **LegacyEngine** (``legacy``) is an older version that is no longer being developed further.
@@ -1305,7 +1658,13 @@ This section specifies whether **DataLinq** is offered by a **WebGIS API instanc
           This applies in particular to **WebGIS instances** that are distributed across different **servers**.
 
    * - ``allowed-code-api-clients``
-     - If **code editing** is allowed, the **URLs** of the **authorized DataLinq.Code instances** can be specified here (separated by commas). In a WebGIS environment, this is usually the URL to the **WebGIS CMS**. If an unauthorized DataLinq.Code instance attempts to make changes, an error message is returned.
+     - If **code editing** is allowed, the **URLs** of the **authorized DataLinq.Code instances** can be specified here (separated by commas). In a WebGIS environment, this is usually the URL to the **WebGIS CMS**. If an unauthorized DataLinq.Code instance attempts to make changes, an error message is returned (*Invalid client*).
+
+       .. versionchanged:: 8.26.4901
+
+          Scheme, host and port of the redirect URL must exactly match an entry, and the path must match on whole path segments (``https://my-server/cms`` allows ``https://my-server/cms/...``, but not ``https://my-server/cms-test``). If **no entry** is specified, only DataLinq.Code instances running under the **same address (scheme, host, port)** as the API are allowed. If the CMS runs on a different host or port, its URL must be entered here. If both the API and the client run on ``localhost`` (development), the port is not compared.
+
+          Login tokens for DataLinq.Code expire after 24 hours. After the update, a one-time re-login is required.
    * - ``initialize-sandbox-on-startup``
      - Specifies whether the **DataLinq sandbox** should be initialized or updated when the **API starts**.
        Since the sandbox is only a development aid, it should only be initialized on **development or test systems**.
