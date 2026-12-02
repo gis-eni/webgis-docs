@@ -165,7 +165,7 @@
 <section id="vorbereitung">
 <h2>Vorbereitung<a class="headerlink" href="#vorbereitung" title="Link to this heading">¶</a></h2>
 <p>Das Deploymenttool sowie andere Pakete können unter <em>Releases</em> aus dem GitHub Repository <a class="reference external" href="https://github.com/e-netze/webgis/releases">https://github.com/e-netze/webgis/releases</a> heruntergeladen werden.</p>
-<p>Voraussetzung ist eine Installation der .NET App Runtime 9.0.x.</p>
+<p>Voraussetzung ist eine Installation der .NET App Runtime 10.0.x.</p>
 <p>Microsoft bietet für die Ausführung von .NET-Anwendungen zwei Hauptvarianten der Runtime an:</p>
 <ol class="arabic simple">
 <li><p><strong>.NET Runtime (ohne IIS-Unterstützung):</strong>
@@ -173,15 +173,43 @@ Diese Version enthält ausschließlich die notwendige Laufzeitumgebung, um .NET-
 <li><p><strong>.NET Hosting Bundle (mit IIS-Unterstützung):</strong>
 Diese Variante enthält zusätzlich die ASP.NET Core Module für die Integration mit dem Internet Information Services (IIS). Dadurch können ASP.NET Core-Anwendungen direkt über den IIS bereitgestellt werden. Diese Version ist optimal für die Nutzung in Windows-Server-Umgebungen mit IIS.</p></li>
 </ol>
-<p><a href="https://dotnet.microsoft.com/en-us/download/dotnet/9.0" target="_blank">Download .NET 8.0 Runtime</a></p><p><strong>Windows:</strong></p>
+<p><a href="https://dotnet.microsoft.com/en-us/download/dotnet/10.0" target="_blank">Download .NET 10.0 Runtime</a></p><p>Das <em>Deploy Tool</em> ist eine einzelne Datei (<code class="docutils literal notranslate"><span class="pre">webgis.deploy.exe</span></code> unter Windows, <code class="docutils literal notranslate"><span class="pre">webgis.deploy</span></code> unter Linux)
+und verwendet die installierte .NET Runtime.</p>
+<p><strong>Windows:</strong></p>
 <p>Unter Windows kann das Programm beispielsweise nach <code class="docutils literal notranslate"><span class="pre">C:\deploy\webgis</span></code> kopiert werden.
 Danach kann dann die EXE-Datei einfach ausgeführt werden.</p>
 <p><strong>Linux:</strong></p>
-<p>Coming Soon …</p>
+<p>Unter Linux kann das Programm beispielsweise nach <code class="docutils literal notranslate"><span class="pre">/opt/deploy/webgis</span></code> kopiert werden.
+Danach muss die Datei ausführbar gemacht werden und kann gestartet werden:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>chmod<span class="w"> </span>+x<span class="w"> </span>webgis.deploy
+./webgis.deploy
+</pre></div>
+</div>
 <div class="admonition note">
 <p class="admonition-title">Bemerkung</p>
 <p>Die nachfolgende Beschreibung erfolgt auf einem Windows-System. Unter Linux sollte die Installation
 aber aus dem Aufruf des <em>Deploy Tools</em> ähnlich erfolgen.</p>
+</div>
+</section>
+<section id="bedienung">
+<span id="deploy-console-ui"></span><h2>Bedienung<a class="headerlink" href="#bedienung" title="Link to this heading">¶</a></h2>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Geändert in Version 9.26.4502: </span>Das <em>Deploy Tool</em> hat eine neue Konsolenoberfläche mit Auswahllisten, Fortschrittsbalken, Farben und Symbolen.</p>
+</div>
+<ul class="simple">
+<li><p><strong>Auswahllisten</strong> (Profil, Version): Mit den Pfeiltasten <code class="docutils literal notranslate"><span class="pre">↑</span></code> / <code class="docutils literal notranslate"><span class="pre">↓</span></code> auswählen und mit <code class="docutils literal notranslate"><span class="pre">ENTER</span></code> bestätigen.</p></li>
+<li><p><strong>Mehrfachauswahl</strong> (Komponenten): Mit <code class="docutils literal notranslate"><span class="pre">LEERTASTE</span></code> einzelne Einträge an- bzw. abwählen und mit <code class="docutils literal notranslate"><span class="pre">ENTER</span></code> bestätigen.</p></li>
+<li><p><strong>Ja/Nein-Fragen</strong>: <code class="docutils literal notranslate"><span class="pre">y</span></code> oder <code class="docutils literal notranslate"><span class="pre">n</span></code> eingeben. Mit <code class="docutils literal notranslate"><span class="pre">ENTER</span></code> wird der Vorschlagswert in Klammern übernommen.</p></li>
+<li><p><strong>Eingaben</strong>: Der Vorschlagswert steht in Klammern und wird mit <code class="docutils literal notranslate"><span class="pre">ENTER</span></code> übernommen.</p></li>
+</ul>
+<p>Die Ausgabe ist in Abschnitte (<em>Download</em>, <em>Repository</em>, <em>Deploy</em>, <em>Configure</em>) gegliedert.
+Pro Schritt erscheint nur eine Zeile mit <code class="docutils literal notranslate"><span class="pre">✔</span></code> und der Anzahl der Dateien. Details wie einzelne
+Dateien und Pfade werden nur mit dem Parameter <code class="docutils literal notranslate"><span class="pre">--verbose</span></code> ausgegeben (siehe <a class="reference internal" href="#deploy-automate"><span class="std std-ref">Update automatisieren</span></a>).</p>
+<div class="admonition note">
+<p class="admonition-title">Bemerkung</p>
+<p>Für die korrekte Darstellung von Farben und Symbolen sollte ein modernes Terminal verwendet werden
+(z.B. <em>Windows Terminal</em>). Wird die Ausgabe umgeleitet (z.B. in eine Datei), stellt das Programm
+keine Fragen und gibt keine Farben aus.</p>
 </div>
 </section>
 <section id="neue-version-ausliefern">
@@ -193,71 +221,78 @@ Schritt <em>WebGIS</em> nur lokal testen wollen, bietet sich ein Profil mit dem 
 für den Start an:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span class="hll"> C:\deploy\webgis\&gt; .\webgis.deploy.exe
 </span>
- ******************************************
- *                                        *
-<span class="hll"> *      WebGIS.Deploy Tool 7.25.701      *
-</span> *                                        *
- ******************************************
+ ╔════════════════════════════════════╗
+ ║    WebGIS.Deploy Tool 9.26.4502    ║
+ ╚════════════════════════════════════╝
  Work-Directory: C:\deploy\webgis
- Directory C:\deploy\webgis\_deploy_repository exists: True
- Try Write security keys: C:\deploy\webgis\_deploy_repository\keys.config
- succeeded
- Choose a profile or create a new by enter an unique name, eg. production, staging, test
- Input profile index [0]: local
+
+ Choose a profile:
+
+<span class="hll"> &gt; &lt;new...&gt;
+</span>
+ Enter a name for the new profile (eg. production, staging, test): local
 </pre></div>
 </div>
-<p>Im nächsten Schritt bietet das Programm an, den aktuellen Release von <em>GitHub</em> herunterzuladen,
-falls dieser noch nicht vorhanden ist.</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Do you want to download latetest version from GitHub? Y/N [Y]
+<p>Beim ersten Start gibt es nur den Eintrag <code class="docutils literal notranslate"><span class="pre">&lt;new...&gt;</span></code>. Damit wird ein neues Profil angelegt.
+Bei späteren Aufrufen werden die bestehenden Profile in der Liste angezeigt.</p>
+<p>Im nächsten Schritt bietet das Programm an, den aktuellen Release von <em>GitHub</em> herunterzuladen.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Do you want to download the latest version from GitHub? [y/n] (y): y
+
+── Download ───────────────────────────────────────────────
+✔ Download webgis-win64-9.26.4502.zip (95 MB)
 </pre></div>
 </div>
+<p>Während des Downloads wird ein Fortschrittsbalken angezeigt. Ist die aktuelle Version bereits im
+<code class="docutils literal notranslate"><span class="pre">download</span></code> Verzeichnis vorhanden, wird sie nicht erneut heruntergeladen.</p>
 <p>Ist das nicht möglich, kann der letzte Release auch manuell heruntergeladen werden.
 Dazu müssen die ZIP-Dateien in das <code class="docutils literal notranslate"><span class="pre">download</span></code> Verzeichnis gelegt werden.</p>
 <p>Im Beispiel also hier: <code class="docutils literal notranslate"><span class="pre">C:\deploy\webgis\download</span></code></p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>C:\deploy\webgis\&gt;
 .
 ├── download
-│   └── webgis-win64-7.25.701.zip
+│   └── webgis-win64-9.26.4502.zip
 └── webgis.deploy.exe
 </pre></div>
 </div>
 <p>Liegen ZIP-Dateien im <code class="docutils literal notranslate"><span class="pre">download</span></code> Verzeichnis, werden die verschiedenen Versionen angezeigt:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Choose a version
-0 ... 7.25.701
-Input version index [0]:
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Choose a version:
+
+&gt; 9.26.4502
+  9.26.4301
 </pre></div>
 </div>
-<p>Die neueste Version bekommt den Index <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p>
+<p>Die neueste Version steht ganz oben und ist vorausgewählt.</p>
 <div class="admonition note">
 <p class="admonition-title">Bemerkung</p>
 <p>Alle Werte, die über das <code class="docutils literal notranslate"><span class="pre">webgis.deploy</span></code> eingegeben werden, müssen bei späteren
-Aufrufen nicht mehr eingegeben werden. Stattdessen werden diese Werte mit einer
-Indexnummer angezeigt. Man muss dann nur noch die entsprechende Nummer eingeben,
-oder es reicht einfach, <code class="docutils literal notranslate"><span class="pre">ENTER</span></code> zu drücken, wenn der gewünschte Index der
-vorgeschlagene Wert ist, z.B. <code class="docutils literal notranslate"><span class="pre">Input</span> <span class="pre">version</span> <span class="pre">index</span> <span class="pre">[0]</span></code> =&gt; <code class="docutils literal notranslate"><span class="pre">ENTER</span></code> =&gt; Version mit
-Index <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p>
+Aufrufen nicht mehr eingegeben werden. Bestehende Profile werden in der Auswahlliste
+angezeigt und können mit den Pfeiltasten ausgewählt werden.</p>
 </div>
-<p>Das Deployment-Tool fragt hier noch einmal nach, ob tatsächlich die gewählte Version mit dem Profil deployed werden sollte:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Deploy version 7.25.701 to profile local
-Do you want to continue? Y/N [Y]
+<p>Das Deployment-Tool zeigt eine Zusammenfassung und fragt noch einmal nach, ob tatsächlich die gewählte Version mit dem Profil deployed werden sollte:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>╭──────────┬───────────╮
+│ Profile  │ local     │
+│ Version  │ 9.26.4502 │
+│ Platform │ win64     │
+╰──────────┴───────────╯
+Do you want to continue? [y/n] (y):
 </pre></div>
 </div>
 <p>Wenn man ein Profil (hier <code class="docutils literal notranslate"><span class="pre">local</span></code>) das erste Mal publiziert, müssen noch einige
-Werte angegeben werden. Möchte man den Standardwert verwenden, reicht es, die Frage
+Werte angegeben werden. Möchte man den Standardwert (in Klammern) verwenden, reicht es, die Frage
 mit <code class="docutils literal notranslate"><span class="pre">ENTER</span></code> zu bestätigen.</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Company [my-company]: foo
-Target installation path [C:\apps\webgis]:
-Repsitory path [C:\apps\webgis/local/webgis-repository]:
-Api online url [http://localhost:5001]:
-Api internal url [http://localhost:5001]:
-Portal online url [http://localhost:5002]:
-Portal internal url [http://localhost:5002]:
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Company (my-company): foo
+Target installation path (C:\apps\webgis):
+Repsitory path (C:\apps\webgis/local/webgis-repository):
+Api online url (http://localhost:5001):
+Api internal url (http://localhost:5001):
+Portal online url (http://localhost:5002):
+Portal internal url (http://localhost:5002):
 </pre></div>
 </div>
 <ul class="simple">
 <li><p><strong>Zielpfad der Installation:</strong> Der Pfad, in dem WebGIS installiert werden sollte.
 Unter diesem Verzeichnis legt das Deployment-Werkzeug noch einen Ordner mit dem Profilnamen
-und der Version an. Hier würde die App unter <code class="docutils literal notranslate"><span class="pre">C:\apps\webgis\local\7.25.701</span></code>
+und der Version an. Hier würde die App unter <code class="docutils literal notranslate"><span class="pre">C:\apps\webgis\local\9.26.4502</span></code>
 installiert werden.</p></li>
 <li><p><strong>Repository-Pfad:</strong> Im Repository-Pfad werden unterschiedliche Dateien gespeichert, die
 für das Funktionieren der Software notwendig sind, beispielsweise der CMS Baum, Drucklayouts, etc.
@@ -289,10 +324,15 @@ Datei abgelegt und können dort auch nachträglich geändert werden.</p>
 </div>
 <p>Im letzten Schritt muss noch angegeben werden, welche Komponenten von WebGIS installiert werden sollte.
 Theoretisch können alle Komponenten (<em>WebGIS API</em>, <em>WebGIS Portal</em> und <em>WebGIS CMS</em>) extra installiert werden.
-Für die erste Installation kann man hier einmal alle Optionen mit YES [Y] beantworten.</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Do you want to deploy WebGIS API? Y/N [Y]
-Do you want to deploy WebGIS Portal? Y/N [Y]
-Do you want to deploy WebGIS CMS? Y/N [Y]
+Alle Komponenten sind vorausgewählt. Mit <code class="docutils literal notranslate"><span class="pre">LEERTASTE</span></code> können einzelne Komponenten abgewählt werden.
+Für die erste Installation kann man hier einfach mit <code class="docutils literal notranslate"><span class="pre">ENTER</span></code> bestätigen.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Select the components to deploy:
+
+&gt; [X] WebGIS API
+  [X] WebGIS Portal
+  [X] WebGIS CMS
+
+(Press &lt;space&gt; to toggle a choice and &lt;enter&gt; to accept)
 </pre></div>
 </div>
 <div class="admonition note">
@@ -304,63 +344,65 @@ für eine <em>Test-Instanz</em>. Dort erfolgt die Administration durch den Admin
 von diese Instanz dann auf alle anderen Instanzen verteilt.</p>
 </div>
 <p>Danach startet der Deploy-Vorgang:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>************************************************************************************************************************
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>── Repository ─────────────────────────────────────────────
+✔ Create repository (webgis-api) (71 files)
+✔ Create repository (webgis-portal)
+✔ Create repository (webgis-cms) (167 files)
 
-Create a new webgis repositiry C:\apps\webgis/local/webgis-repository
+── Deploy WebGIS 9.26.4502 ────────────────────────────────
+✔ WebGIS API (6,659 files)
+✔ WebGIS Portal (951 files)
+✔ WebGIS CMS (1,670 files)
+✔ WebGIS Scripts (4 files)
+✔ WebGIS Requirements (4 files)
+✔ Root files (2 files)
 
-************************************************************************************************************************
+── Configure ──────────────────────────────────────────────
+✔ Security keys
+✔ Overrides webgis-api (2 files)
+  webgis-api
+  └── _config
+      ├── api.config
+      └── application-security.config
+✔ Overrides webgis-portal (2 files)
+  webgis-portal
+  └── _config
+      ├── application-security.config
+      └── portal.config
+✔ Overrides webgis-cms (4 files)
+  webgis-cms
+  └── _config
+      ├── application-security.config
+      ├── cms.config
+      ├── datalinq.config
+      └── settings.config
+✔ Custom CSS (0 files)
 
-...succeeded 71 items created
-...succeeded 0 items created
-...succeeded 167 items created
-
-Deploy version 7.25.701
-Deploy WebGIS API:
-...succeeded 6659 items created
-Deploy WebGIS Portal:
-...succeeded 951 items created
-Deploy WebGIS CMS:
-...succeeded 1670 items created
-Deploy WebGIS Scripts:
-...succeeded 4 items created
-Deploy WebGIS Scripts:
-...succeeded 4 items created
-Copy root files
-...succeeded 2 items created
-Append keys.config
-Overrides
-Copy C:\deploy\webgis\_deploy_repository\profiles\local\webgis-api\override\_config\api.config
-Copy C:\deploy\webgis\_deploy_repository\profiles\local\webgis-api\override\_config\application-security.config
-...succeeded 2 items created/overridden
-Copy C:\deploy\webgis\_deploy_repository\profiles\local\webgis-portal\override\_config\application-security.config
-Copy C:\deploy\webgis\_deploy_repository\profiles\local\webgis-portal\override\_config\portal.config
-...succeeded 2 items created/overridden
-Copy C:\deploy\webgis\_deploy_repository\profiles\local\webgis-cms\override\_config\application-security.config
-Copy C:\deploy\webgis\_deploy_repository\profiles\local\webgis-cms\override\_config\cms.config
-Copy C:\deploy\webgis\_deploy_repository\profiles\local\webgis-cms\override\_config\datalinq.config
-Copy C:\deploy\webgis\_deploy_repository\profiles\local\webgis-cms\override\_config\settings.config
-...succeeded 4 items created/overridden
-Create Custom CSS
-Build default.css css overrides...
-Canceld: C:\deploy\webgis\_deploy_repository\profiles\local\css-modify\default.css not exits
-Build portal.css css overrides...
-Canceld: C:\deploy\webgis\_deploy_repository\profiles\local\css-modify\portal.css not exits
-
-
-########################################################################################################################
-
-Deploy succeeded
-
-########################################################################################################################
+╭─ ✔ WebGIS 9.26.4502 deployed ──────────────────────────╮
+│                                                        │
+│  Profile       local                                   │
+│  Components    API, Portal, CMS                        │
+│  Installation  C:\apps\webgis\local\9.26.4502          │
+│  Repository    C:\apps\webgis/local/webgis-repository  │
+│  Duration      1:28 min                                │
+│                                                        │
+╰────────────────────────────────────────────────────────╯
 
 Press ENTER to quit...
 </pre></div>
 </div>
-<p>Es werden sowohl <em>webgis-portal</em>, <em>webgis-api</em> als auch <em>webgis-cms</em> deployed. Nach dem Entpacken der ZIP-Dateien
+<p>Während des Entpackens wird für jeden Schritt ein Fortschrittsbalken angezeigt.
+Es werden sowohl <em>webgis-portal</em>, <em>webgis-api</em> als auch <em>webgis-cms</em> deployed. Nach dem Entpacken der ZIP-Dateien
 werden benutzerspezifische Dateien aus dem Verzeichnis <code class="docutils literal notranslate"><span class="pre">_deploy_repository\profiles\{profile}\webgis-[api|cms|portal]\override</span></code>
 in das jeweilige Applikationsverzeichnis kopiert.
 Hierbei wird die Konfiguration aus dem Installationspaket mit der Konfiguration aus dem
 aktuellen Profil überschrieben.</p>
+<p id="deploy-override-tree">Unter jeder <em>Overrides</em>-Zeile wird als Baum angezeigt, welche Dateien kopiert wurden. Die Pfade sind
+relativ zum jeweiligen Applikationsverzeichnis (<code class="docutils literal notranslate"><span class="pre">webgis-api</span></code>, <code class="docutils literal notranslate"><span class="pre">webgis-portal</span></code>, <code class="docutils literal notranslate"><span class="pre">webgis-cms</span></code>),
+also so, wie die Dateien im Ziel abgelegt wurden.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 9.26.4502.</span></p>
+</div>
 <div class="admonition note">
 <p class="admonition-title">Bemerkung</p>
 <p>In die <em>Override</em>-Verzeichnisse können beliebige Dateien kopiert werden, die zusätzlich
@@ -375,26 +417,14 @@ an der Konfiguration auch beim nächsten Update eines Profils wieder kopiert wer
 <section id="aktuelle-konfiguration-andern">
 <h2>Aktuelle Konfiguration ändern<a class="headerlink" href="#aktuelle-konfiguration-andern" title="Link to this heading">¶</a></h2>
 <p>Fügt man Änderungen in der Konfiguration durch (z.B. <code class="docutils literal notranslate"><span class="pre">api.config</span></code>), erfolgt dies im <em>override</em>
-Verzeichnis. Danach führt man erneut <code class="docutils literal notranslate"><span class="pre">webgis.deploy.exe</span></code> aus und erhält folgende Meldung:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>******************************************
-*                                        *
-*      WebGIS.Deploy Tool 7.25.701      *
-*                                        *
-******************************************
-Work-Directory: C:\deploy\webgis
-Choose a profile or create a new by enter an unique name, eg. production, staging, test
-0 ... local
-Input profile index [0]:
-
-Do you want to download latetest version from GitHub? Y/N [Y]
-Download not implementet! Comming soon. Please download laytest Versions manually...
-
-Choose a version
-0 ... 7.25.701
-Input version index [0]:
-
-Deploy version 7.25.701 to profile local
-Do you want to continue? Y/N [Y]
+Verzeichnis. Danach führt man erneut <code class="docutils literal notranslate"><span class="pre">webgis.deploy.exe</span></code> aus, wählt das bestehende Profil und die Version
+und erhält folgende Ausgabe:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>╭──────────┬───────────╮
+│ Profile  │ local     │
+│ Version  │ 9.26.4502 │
+│ Platform │ win64     │
+╰──────────┴───────────╯
+Do you want to continue? [y/n] (y): y
 Company: foo
 Target installation path: C:\apps\webgis
 Repsitory path: C:\apps\webgis/local/webgis-repository
@@ -403,42 +433,22 @@ Api internal url: http://localhost:5001
 Portal online url: http://localhost:5002
 Portal internal url: http://localhost:5002
 
-Deploy version 7.25.701
+── Deploy WebGIS 9.26.4502 ────────────────────────────────
+⚠ Version already deployed, files are not extracted again
 
+── Configure ──────────────────────────────────────────────
+✔ Security keys
+✔ Overrides webgis-api (2 files)
+  webgis-api
+  └── _config
+      ├── api.config
+      └── application-security.config
+...
+✔ Custom CSS (0 files)
 
-***********************************************************************************************************************************************************************************
-
-Warning: version already deployed
-
-***********************************************************************************************************************************************************************************
-
-Append keys.config
-Overrides
-Copy C:\deploy\webgis\_deploy_repository\profiles\local\webgis-api\override\_config\api.config
-Copy C:\deploy\webgis\_deploy_repository\profiles\local\webgis-api\override\_config\application-security.config
-...succeeded 2 items created/overridden
-Copy C:\deploy\webgis\_deploy_repository\profiles\local\webgis-portal\override\_config\application-security.config
-Copy C:\deploy\webgis\_deploy_repository\profiles\local\webgis-portal\override\_config\portal.config
-...succeeded 2 items created/overridden
-Copy C:\deploy\webgis\_deploy_repository\profiles\local\webgis-cms\override\_config\application-security.config
-Copy C:\deploy\webgis\_deploy_repository\profiles\local\webgis-cms\override\_config\cms.config
-Copy C:\deploy\webgis\_deploy_repository\profiles\local\webgis-cms\override\_config\datalinq.config
-Copy C:\deploy\webgis\_deploy_repository\profiles\local\webgis-cms\override\_config\settings.config
-...succeeded 4 items created/overridden
-Create Custom CSS
-Build default.css css overrides...
-Canceld: C:\deploy\webgis\_deploy_repository\profiles\local\css-modify\default.css not exits
-Build portal.css css overrides...
-Canceld: C:\deploy\webgis\_deploy_repository\profiles\local\css-modify\portal.css not exits
-
-
-###################################################################################################################################################################################
-
-Deploy succeeded
-
-###################################################################################################################################################################################
-
-Press ENTER to quit...
+╭─ ✔ WebGIS 9.26.4502 deployed ──────────────────────────╮
+│  ...                                                   │
+╰────────────────────────────────────────────────────────╯
 </pre></div>
 </div>
 <p>Es erscheint die Warnung, dass diese Version bereits deployed wurde. Aus den ZIP-Dateien werden keine
@@ -544,31 +554,49 @@ um die Anpassung der CI Farben für Login und Admin Seiten.</p>
 </div>
 </section>
 <section id="update-automatisieren">
-<h2>Update automatisieren<a class="headerlink" href="#update-automatisieren" title="Link to this heading">¶</a></h2>
+<span id="deploy-automate"></span><h2>Update automatisieren<a class="headerlink" href="#update-automatisieren" title="Link to this heading">¶</a></h2>
 <p>Zum automatisieren von Updates kann das <code class="docutils literal notranslate"><span class="pre">webgis.deploy</span></code> mit Parametern aufgerufen.
 Der Parameter <code class="docutils literal notranslate"><span class="pre">--help</span></code> gibt aus, welche Parameter möglich sind:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>.\webgis.deploy.exe --help
- ******************************************
- *                                        *
- *      WebGIS.Deploy Tool 7.25.1001      *
- *                                        *
- ******************************************
- Work-Directory: C:\deploy\webgis
- usage: webgis.deploy [options]
 
- Options:
-   -h,       --help            Show this help message and exit
-   -p,       --profile         Choose a profile
-   -d,       --download-latest Download latest version
-   -v,       --version         Choose a version, --version latest ... latest version
-   -cms,     --deploy-cms      Deploy WebGis CMS
-   -portal,  --deploy-portal   Deploy WebGIS Portal
-   -api,     --deploy-api      Deploy WebGIS API
+usage: webgis.deploy [options]
 
- Examples:
-   webgis.deploy -p production -v latest --download-latest --deploy-cms --deploy-portal --deploy-api
+Options:
+-h, --help                Show this help message and exit
+-p, --profile             Choose a profile (runs without further questions)
+-d, --download-latest     Download latest version
+-v, --version             Choose a version, --version latest ... latest version
+--cms, --deploy-cms       Deploy WebGIS CMS
+--portal, --deploy-portal Deploy WebGIS Portal
+--api, --deploy-api       Deploy WebGIS API
+--portable                Only list/use portable (self-contained) ZIPs, skip GitHub download
+--non-interactive         Never prompt (also automatic if input/output is redirected)
+--no-color                Disable colors and ANSI sequences
+--verbose                 Show detailed output (files, paths, ...)
+
+Examples:
+  webgis.deploy -p production -v latest --download-latest --deploy-cms --deploy-portal --deploy-api
 </pre></div>
 </div>
+<p>Wird ein Profil mit <code class="docutils literal notranslate"><span class="pre">-p</span></code> angegeben, entfallen die Bestätigung und die Auswahl der Komponenten. Es werden nur die
+Komponenten deployed, die über <code class="docutils literal notranslate"><span class="pre">--api</span></code>, <code class="docutils literal notranslate"><span class="pre">--portal</span></code> bzw. <code class="docutils literal notranslate"><span class="pre">--cms</span></code> angegeben werden.
+Für einen Aufruf ganz ohne Rückfragen (z.B. in Skripten) zusätzlich <code class="docutils literal notranslate"><span class="pre">--non-interactive</span></code> angeben.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 9.26.4502: </span>Die Parameter <code class="docutils literal notranslate"><span class="pre">--non-interactive</span></code>, <code class="docutils literal notranslate"><span class="pre">--no-color</span></code> und <code class="docutils literal notranslate"><span class="pre">--verbose</span></code>.</p>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">--non-interactive</span></code>: Das Programm stellt keine Fragen. Fehlt ein notwendiger Wert (z.B. Profil oder
+Version), bricht das Programm mit einem Fehler ab. Für Werte des Profils, die noch nicht gesetzt sind,
+werden die Standardwerte verwendet. Dieser Modus wird automatisch verwendet, wenn Ein- oder Ausgabe
+umgeleitet werden (z.B. in Skripten oder CI-Pipelines).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--no-color</span></code>: Keine Farben und Steuerzeichen in der Ausgabe, z.B. für Logdateien.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--verbose</span></code>: Gibt zusätzlich Details aus, z.B. einzelne kopierte Dateien und Pfade.</p></li>
+</ul>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Geändert in Version 9.26.4502: </span>Im nicht-interaktiven Modus (<code class="docutils literal notranslate"><span class="pre">--non-interactive</span></code> oder umgeleitete Ein-/Ausgabe) wird die neueste Version
+nur noch von <em>GitHub</em> heruntergeladen, wenn <code class="docutils literal notranslate"><span class="pre">-d</span></code> / <code class="docutils literal notranslate"><span class="pre">--download-latest</span></code> angegeben ist.</p>
+</div>
+<p>Der Rückgabewert (<em>Exit Code</em>) ist <code class="docutils literal notranslate"><span class="pre">0</span></code>, wenn das Deployment erfolgreich war, und <code class="docutils literal notranslate"><span class="pre">1</span></code> bei einem Fehler.</p>
 </section>
 </section>
 
@@ -588,6 +616,7 @@ Der Parameter <code class="docutils literal notranslate"><span class="pre">--hel
                 <ul>
 <li><a class="reference internal" href="#">Installation mit webgis.deploy</a><ul>
 <li><a class="reference internal" href="#vorbereitung">Vorbereitung</a></li>
+<li><a class="reference internal" href="#bedienung">Bedienung</a></li>
 <li><a class="reference internal" href="#neue-version-ausliefern">Neue Version Ausliefern</a></li>
 <li><a class="reference internal" href="#aktuelle-konfiguration-andern">Aktuelle Konfiguration ändern</a></li>
 <li><a class="reference internal" href="#styling-der-anwendungen">Styling der Anwendungen</a></li>

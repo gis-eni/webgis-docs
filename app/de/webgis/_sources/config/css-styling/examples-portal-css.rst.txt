@@ -123,7 +123,7 @@ Banner statt Kopfzeile
 
 Zuerst wird für die Portalseite ein Banner-Bild hochgeladen: in der Subscriber-Verwaltung der
 WebGIS API unter *Portal Pages* die Portalseite bearbeiten und unter *Banner-Image* ein Bild
-(``jpg``, ``png``, ``gif`` oder ``webp``, max. 2 MB) auswählen. Über die Option
+(``jpg``/``jfif``, ``png``, ``gif`` oder ``webp``, max. 2 MB) auswählen. Über die Option
 *Remove current banner* kann das Bild wieder entfernt werden.
 
 Das hochgeladene Bild steht danach als Variable ``--webportal-banner-image`` zur Verfügung und kann

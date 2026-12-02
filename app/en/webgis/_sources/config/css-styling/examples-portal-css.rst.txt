@@ -123,7 +123,7 @@ Banner Instead of Header
 
 First, upload a banner image for the portal page: in the subscriber administration of the
 WebGIS API, edit the portal page under *Portal Pages* and select an image under *Banner-Image*
-(``jpg``, ``png``, ``gif`` or ``webp``, max. 2 MB). The image can be removed again with the
+(``jpg``/``jfif``, ``png``, ``gif`` or ``webp``, max. 2 MB). The image can be removed again with the
 option *Remove current banner*.
 
 The uploaded image is then available as the variable ``--webportal-banner-image`` and can be used
