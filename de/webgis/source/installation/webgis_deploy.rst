@@ -507,3 +507,8 @@ Für einen Aufruf ganz ohne Rückfragen (z.B. in Skripten) zusätzlich ``--non-i
    nur noch von *GitHub* heruntergeladen, wenn ``-d`` / ``--download-latest`` angegeben ist.
 
 Der Rückgabewert (*Exit Code*) ist ``0``, wenn das Deployment erfolgreich war, und ``1`` bei einem Fehler.
+
+.. versionadded:: 8.26.4904
+
+   Mit den Parametern ``--keys-rotation-*`` werden rotierende Sicherheitsschlüssel (``keys.rotation.config``) verwaltet,
+   siehe :ref:`hardening-rotation-keys`.

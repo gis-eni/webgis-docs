@@ -507,3 +507,8 @@ For a call completely without questions (e.g. in scripts), additionally specify 
    is only downloaded from *GitHub* if ``-d`` / ``--download-latest`` is specified.
 
 The return value (*exit code*) is ``0`` if the deployment was successful and ``1`` on an error.
+
+.. versionadded:: 8.26.4904
+
+   The parameters ``--keys-rotation-*`` manage rotating security keys (``keys.rotation.config``),
+   see :ref:`hardening-rotation-keys`.
