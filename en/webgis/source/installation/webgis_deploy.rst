@@ -471,7 +471,7 @@ The parameter ``--help`` shows which parameters are possible:
    Examples:
      webgis.deploy -p production -v latest --download-latest --deploy-cms --deploy-portal --deploy-api
 
-.. versionadded:: 8.26.4903
+.. versionadded:: 8.26.4904
 
    The parameters ``--keys-rotation-*`` manage rotating security keys (``keys.rotation.config``),
    see :ref:`hardening-rotation-keys`.

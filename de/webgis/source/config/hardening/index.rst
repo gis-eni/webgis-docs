@@ -170,7 +170,7 @@ Sobald diese Einstellung in beiden Konfigurationsdateien vorgenommen wurde, ist 
 Rotierende Sicherheitsschlüssel
 ===============================
 
-.. versionadded:: 8.26.4903
+.. versionadded:: 8.26.4904
 
 WebGIS verschlüsselt und signiert Werte, die auch am Client sichtbar sind (z. B. Cookies, Tokens), mit dem Standardschlüssel aus der
 Datei ``keys.config`` im Verzeichnis ``webgis-repository/security/keys`` (bzw. ``shared-crypto-keys-path``).
@@ -245,6 +245,8 @@ Die Info-Seite des Portals zeigt an, ob Portal und API dieselben Schlüssel verw
 
 Ablauf
 ------
+
+Eine ausführliche Schritt-für-Schritt-Anleitung gibt es unter :ref:`annex-rotating-keys`.
 
 **Einführen:**
 

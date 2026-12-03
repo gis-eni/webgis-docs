@@ -170,7 +170,7 @@ Once this setting has been made in both configuration files, **login for users i
 Rotating security keys
 ======================
 
-.. versionadded:: 8.26.4903
+.. versionadded:: 8.26.4904
 
 WebGIS encrypts and signs values that are also visible on the client (e.g. cookies, tokens) with the default key from the
 file ``keys.config`` in the directory ``webgis-repository/security/keys`` (or ``shared-crypto-keys-path``).
@@ -245,6 +245,8 @@ The info page of the portal shows whether portal and API use the same keys.
 
 Procedure
 ---------
+
+A detailed step-by-step guide is available in :ref:`annex-rotating-keys`.
 
 **Introduction:**
 
