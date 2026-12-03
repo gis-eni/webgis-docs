@@ -292,6 +292,96 @@ For details and further settings (password rules, brute force protection) see <a
 <p>Once this setting has been made in both configuration files, <strong>login for users in the public instance is disabled</strong>.</p>
 </section>
 </section>
+<section id="rotating-security-keys">
+<span id="hardening-rotation-keys"></span><h2>Rotating security keys<a class="headerlink" href="#rotating-security-keys" title="Link to this heading">¶</a></h2>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 8.26.4904.</span></p>
+</div>
+<p>WebGIS encrypts and signs values that are also visible on the client (e.g. cookies, tokens) with the default key from the
+file <code class="docutils literal notranslate"><span class="pre">keys.config</span></code> in the directory <code class="docutils literal notranslate"><span class="pre">webgis-repository/security/keys</span></code> (or <code class="docutils literal notranslate"><span class="pre">shared-crypto-keys-path</span></code>).
+This key is not changed, because it is also used to create <strong>persistently stored</strong> values (e.g. signatures in saved maps).</p>
+<p>Optionally, a file <code class="docutils literal notranslate"><span class="pre">keys.rotation.config</span></code> can be placed in the same directory. It contains keys that can be replaced
+regularly. They are used for all <strong>short-lived</strong> values, e.g. login cookies, access tokens (JWT) and
+encrypted parameters. Persistently stored values (service connections, images in portal content, signatures of
+visibility filters and dynamic content) keep using the default key.</p>
+<p>Each key in <code class="docutils literal notranslate"><span class="pre">keys.rotation.config</span></code> has one of two states:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">accepted</span></code>: Values encrypted with this key are accepted. New values are not encrypted with it.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">active</span></code>: New values are encrypted with this key. There is at most one active key.</p></li>
+</ul>
+<p>The behavior depends on the content of the file:</p>
+<ul class="simple">
+<li><p><strong>No file:</strong> Everything works as before with the default key.</p></li>
+<li><p><strong>Only keys with status</strong> <code class="docutils literal notranslate"><span class="pre">accepted</span></code>: Encryption still uses the default key. Values encrypted with the keys
+from the file are accepted in addition. This state is used to distribute new keys without interruption.</p></li>
+<li><p><strong>One key with status</strong> <code class="docutils literal notranslate"><span class="pre">active</span></code>: Short-lived values are only encrypted and validated with the keys from the file.
+The default key is <strong>no longer</strong> accepted for them. Existing login cookies become invalid, users have to log in again.</p></li>
+</ul>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>All instances that exchange data (API, portal, CMS and other instances of the same organization, e.g. for a CMS upload)
+must use the same <code class="docutils literal notranslate"><span class="pre">keys.rotation.config</span></code>. If the file is invalid, the application does not start.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The rotating keys protect short-lived values. If the default key from <code class="docutils literal notranslate"><span class="pre">keys.config</span></code> becomes known, persistently stored
+values are still affected. Therefore <code class="docutils literal notranslate"><span class="pre">keys.config</span></code> must still be protected.</p>
+</div>
+<section id="managing-keys-with-webgis-deploy">
+<h3>Managing keys with webgis.deploy<a class="headerlink" href="#managing-keys-with-webgis-deploy" title="Link to this heading">¶</a></h3>
+<p>The file is created and edited with <code class="docutils literal notranslate"><span class="pre">webgis.deploy</span></code> in the directory <code class="docutils literal notranslate"><span class="pre">_deploy_repository</span></code>. It is not meant to be edited manually.
+With every deployment it is copied (like <code class="docutils literal notranslate"><span class="pre">keys.config</span></code>) into the <code class="docutils literal notranslate"><span class="pre">security/keys</span></code> directory of the profile.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>--keys-rotation-create [--active] [--force]  Create a new file with one key (accepted or active)
+                                             --force replaces all existing keys (emergency)
+--keys-rotation-add                          Add a new accepted key
+--keys-rotation-activate &lt;id&gt;                Make the key active (all others become accepted)
+--keys-rotation-remove &lt;id&gt;                  Remove a key (not possible for the active key)
+--keys-rotation-list                         List key ids, status and creation date
+--keys-rotation-copy                         Copy the file to --target
+--target &lt;path&gt;                              Also copy the file to this keys directory
+</pre></div>
+</div>
+<p>Example:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>webgis.deploy --keys-rotation-add --target \\server\webgis-repository\security\keys
+</pre></div>
+</div>
+</section>
+<section id="reloading-keys-without-restart">
+<h3>Reloading keys without restart<a class="headerlink" href="#reloading-keys-without-restart" title="Link to this heading">¶</a></h3>
+<p>The keys are read when the application starts. They can be reloaded without a restart via the following endpoints:</p>
+<ul class="simple">
+<li><p>API: <code class="docutils literal notranslate"><span class="pre">https://my-webgis-api/cache/reloadkeys</span></code></p></li>
+<li><p>Portal: <code class="docutils literal notranslate"><span class="pre">https://my-webgis-portal/cache/reloadkeys</span></code> (with <code class="docutils literal notranslate"><span class="pre">?reloadApi=true</span></code> the keys of the API are reloaded first)</p></li>
+<li><p>CMS: <code class="docutils literal notranslate"><span class="pre">https://my-webgis-cms/admin/reloadkeys</span></code> (CMS login required)</p></li>
+</ul>
+<p>The endpoints of API and portal are only accessible with the credentials from the <code class="docutils literal notranslate"><span class="pre">security</span></code> section
+(<code class="docutils literal notranslate"><span class="pre">secure-endpoint-url-password</span></code> or Basic Authentication, see <a class="reference internal" href="../../annex/security.html#annex-security-endpoints"><span class="std std-ref">Secured endpoints</span></a>). If no credentials are configured,
+the endpoint is blocked. If several instances are operated via a message queue, the other instances reload the keys as well.</p>
+<p>The response contains a hash of the loaded keys (<code class="docutils literal notranslate"><span class="pre">rk_hash</span></code>). It is also shown under <code class="docutils literal notranslate"><span class="pre">/instance/info</span></code>.
+The info page of the portal shows whether portal and API use the same keys.</p>
+</section>
+<section id="procedure">
+<h3>Procedure<a class="headerlink" href="#procedure" title="Link to this heading">¶</a></h3>
+<p>A detailed step-by-step guide is available in <a class="reference internal" href="../../annex/rotating-keys.html#annex-rotating-keys"><span class="std std-ref">Rotating security keys (step by step)</span></a>.</p>
+<p><strong>Introduction:</strong></p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">--keys-rotation-create</span></code> (key with status <code class="docutils literal notranslate"><span class="pre">accepted</span></code>), distribute to all instances, then reload or restart.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--keys-rotation-activate</span> <span class="pre">&lt;id&gt;</span></code>, distribute again and reload.</p></li>
+</ol>
+<p><strong>Regular rotation</strong> (responsibility of the administrators):</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">--keys-rotation-add</span></code>, distribute and reload.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--keys-rotation-activate</span> <span class="pre">&lt;id&gt;</span></code> with the new key, distribute and reload.</p></li>
+<li><p>After a transition period (e.g. one week) remove the old key with <code class="docutils literal notranslate"><span class="pre">--keys-rotation-remove</span> <span class="pre">&lt;id&gt;</span></code>, distribute and reload.
+Users whose cookies are still encrypted with the old key have to log in again.</p></li>
+</ol>
+<p><strong>Emergency</strong> (a key has become known):</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">--keys-rotation-create</span> <span class="pre">--active</span> <span class="pre">--force</span></code> replaces all keys with a new, active key.</p></li>
+<li><p>Distribute to all instances immediately and reload. All users have to log in again.</p></li>
+</ol>
+</section>
+</section>
 </section>
 
 
@@ -319,6 +409,12 @@ For details and further settings (password rules, brute force protection) see <a
 <li><a class="reference internal" href="#disable-login-options-in-publicly-accessible-instances">Disable login options in publicly accessible instances</a><ul>
 <li><a class="reference internal" href="#api-configuration-file-config-api-config">API configuration file (<code class="docutils literal notranslate"><span class="pre">_config/api.config</span></code>)</a></li>
 <li><a class="reference internal" href="#portal-configuration-file-config-portal-config">Portal configuration file (<code class="docutils literal notranslate"><span class="pre">_config/portal.config</span></code>)</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#rotating-security-keys">Rotating security keys</a><ul>
+<li><a class="reference internal" href="#managing-keys-with-webgis-deploy">Managing keys with webgis.deploy</a></li>
+<li><a class="reference internal" href="#reloading-keys-without-restart">Reloading keys without restart</a></li>
+<li><a class="reference internal" href="#procedure">Procedure</a></li>
 </ul>
 </li>
 </ul>

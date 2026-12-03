@@ -293,6 +293,96 @@ Details und weitere Einstellungen (Passwortregeln, Schutz vor Brute-Force-Angrif
 <p>Sobald diese Einstellung in beiden Konfigurationsdateien vorgenommen wurde, ist die <strong>Anmeldung für Benutzer in der öffentlichen Instanz deaktiviert</strong>.</p>
 </section>
 </section>
+<section id="rotierende-sicherheitsschlussel">
+<span id="hardening-rotation-keys"></span><h2>Rotierende Sicherheitsschlüssel<a class="headerlink" href="#rotierende-sicherheitsschlussel" title="Link to this heading">¶</a></h2>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 8.26.4904.</span></p>
+</div>
+<p>WebGIS verschlüsselt und signiert Werte, die auch am Client sichtbar sind (z. B. Cookies, Tokens), mit dem Standardschlüssel aus der
+Datei <code class="docutils literal notranslate"><span class="pre">keys.config</span></code> im Verzeichnis <code class="docutils literal notranslate"><span class="pre">webgis-repository/security/keys</span></code> (bzw. <code class="docutils literal notranslate"><span class="pre">shared-crypto-keys-path</span></code>).
+Dieser Schlüssel wird nicht geändert, weil damit auch <strong>dauerhaft gespeicherte</strong> Werte erstellt werden (z. B. Signaturen in gespeicherten Karten).</p>
+<p>Optional kann im selben Verzeichnis eine Datei <code class="docutils literal notranslate"><span class="pre">keys.rotation.config</span></code> abgelegt werden. Diese enthält Schlüssel, die regelmäßig
+ausgetauscht werden können. Sie werden für alle <strong>kurzlebigen</strong> Werte verwendet, z. B. Anmelde-Cookies, Access-Tokens (JWT) und
+verschlüsselte Parameter. Dauerhaft gespeicherte Werte (Service-Verbindungen, Bilder in Portal-Inhalten, Signaturen von
+Darstellungsfiltern und dynamischen Inhalten) verwenden weiterhin den Standardschlüssel.</p>
+<p>Jeder Schlüssel in <code class="docutils literal notranslate"><span class="pre">keys.rotation.config</span></code> hat einen von zwei Zuständen:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">accepted</span></code>: Werte, die mit diesem Schlüssel verschlüsselt wurden, werden akzeptiert. Neue Werte werden damit nicht verschlüsselt.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">active</span></code>: Neue Werte werden mit diesem Schlüssel verschlüsselt. Es gibt höchstens einen aktiven Schlüssel.</p></li>
+</ul>
+<p>Das Verhalten hängt vom Inhalt der Datei ab:</p>
+<ul class="simple">
+<li><p><strong>Keine Datei:</strong> Alles funktioniert wie bisher mit dem Standardschlüssel.</p></li>
+<li><p><strong>Nur Schlüssel mit Status</strong> <code class="docutils literal notranslate"><span class="pre">accepted</span></code>: Verschlüsselt wird weiterhin mit dem Standardschlüssel. Werte, die mit den Schlüsseln
+aus der Datei verschlüsselt wurden, werden zusätzlich akzeptiert. Dieser Zustand dient zum Verteilen neuer Schlüssel ohne Unterbrechung.</p></li>
+<li><p><strong>Ein Schlüssel mit Status</strong> <code class="docutils literal notranslate"><span class="pre">active</span></code>: Kurzlebige Werte werden nur mehr mit den Schlüsseln aus der Datei verschlüsselt und geprüft.
+Der Standardschlüssel wird dafür <strong>nicht</strong> mehr akzeptiert. Bestehende Anmelde-Cookies werden ungültig, Benutzer müssen sich neu anmelden.</p></li>
+</ul>
+<div class="admonition important">
+<p class="admonition-title">Wichtig</p>
+<p>Alle Instanzen, die Daten austauschen (API, Portal, CMS und weitere Instanzen derselben Organisation, z. B. für einen CMS-Upload),
+müssen dieselbe <code class="docutils literal notranslate"><span class="pre">keys.rotation.config</span></code> verwenden. Ist die Datei ungültig, startet die Anwendung nicht.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Bemerkung</p>
+<p>Die rotierenden Schlüssel schützen kurzlebige Werte. Wird der Standardschlüssel aus <code class="docutils literal notranslate"><span class="pre">keys.config</span></code> bekannt, sind dauerhaft gespeicherte
+Werte weiterhin betroffen. Die <code class="docutils literal notranslate"><span class="pre">keys.config</span></code> muss daher weiterhin geschützt werden.</p>
+</div>
+<section id="schlussel-mit-webgis-deploy-verwalten">
+<h3>Schlüssel mit webgis.deploy verwalten<a class="headerlink" href="#schlussel-mit-webgis-deploy-verwalten" title="Link to this heading">¶</a></h3>
+<p>Die Datei wird mit <code class="docutils literal notranslate"><span class="pre">webgis.deploy</span></code> im Verzeichnis <code class="docutils literal notranslate"><span class="pre">_deploy_repository</span></code> erzeugt und bearbeitet. Sie ist nicht für das manuelle Bearbeiten gedacht.
+Bei jedem Deployment wird sie (wie die <code class="docutils literal notranslate"><span class="pre">keys.config</span></code>) in das Verzeichnis <code class="docutils literal notranslate"><span class="pre">security/keys</span></code> des Profils kopiert.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>--keys-rotation-create [--active] [--force]  Neue Datei mit einem Schlüssel (accepted oder active) anlegen
+                                             --force ersetzt alle bestehenden Schlüssel (Notfall)
+--keys-rotation-add                          Neuen Schlüssel mit Status accepted hinzufügen
+--keys-rotation-activate &lt;id&gt;                Schlüssel aktiv setzen (alle anderen werden accepted)
+--keys-rotation-remove &lt;id&gt;                  Schlüssel entfernen (nicht möglich für den aktiven Schlüssel)
+--keys-rotation-list                         Ids, Status und Erstellungsdatum der Schlüssel anzeigen
+--keys-rotation-copy                         Datei nach --target kopieren
+--target &lt;path&gt;                              Datei zusätzlich in dieses Schlüssel-Verzeichnis kopieren
+</pre></div>
+</div>
+<p>Beispiel:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>webgis.deploy --keys-rotation-add --target \\server\webgis-repository\security\keys
+</pre></div>
+</div>
+</section>
+<section id="schlussel-ohne-neustart-neu-laden">
+<h3>Schlüssel ohne Neustart neu laden<a class="headerlink" href="#schlussel-ohne-neustart-neu-laden" title="Link to this heading">¶</a></h3>
+<p>Die Schlüssel werden beim Start der Anwendung gelesen. Ohne Neustart können sie über folgende Endpunkte neu geladen werden:</p>
+<ul class="simple">
+<li><p>API: <code class="docutils literal notranslate"><span class="pre">https://my-webgis-api/cache/reloadkeys</span></code></p></li>
+<li><p>Portal: <code class="docutils literal notranslate"><span class="pre">https://my-webgis-portal/cache/reloadkeys</span></code> (mit <code class="docutils literal notranslate"><span class="pre">?reloadApi=true</span></code> werden zuerst die Schlüssel der API neu geladen)</p></li>
+<li><p>CMS: <code class="docutils literal notranslate"><span class="pre">https://my-webgis-cms/admin/reloadkeys</span></code> (Anmeldung am CMS erforderlich)</p></li>
+</ul>
+<p>Die Endpunkte von API und Portal sind nur mit den Zugangsdaten aus der Section <code class="docutils literal notranslate"><span class="pre">security</span></code> erreichbar
+(<code class="docutils literal notranslate"><span class="pre">secure-endpoint-url-password</span></code> bzw. Basic Authentication, siehe <a class="reference internal" href="../../annex/security.html#annex-security-endpoints"><span class="std std-ref">Gesicherte Endpunkte</span></a>). Sind keine Zugangsdaten konfiguriert,
+ist der Endpunkt gesperrt. Werden mehrere Instanzen über eine Message Queue betrieben, laden auch die anderen Instanzen die Schlüssel neu.</p>
+<p>Die Antwort enthält einen Hash der geladenen Schlüssel (<code class="docutils literal notranslate"><span class="pre">rk_hash</span></code>). Dieser wird auch unter <code class="docutils literal notranslate"><span class="pre">/instance/info</span></code> angezeigt.
+Die Info-Seite des Portals zeigt an, ob Portal und API dieselben Schlüssel verwenden.</p>
+</section>
+<section id="ablauf">
+<h3>Ablauf<a class="headerlink" href="#ablauf" title="Link to this heading">¶</a></h3>
+<p>Eine ausführliche Schritt-für-Schritt-Anleitung gibt es unter <a class="reference internal" href="../../annex/rotating-keys.html#annex-rotating-keys"><span class="std std-ref">Sicherheitsschlüssel rotieren (Schritt für Schritt)</span></a>.</p>
+<p><strong>Einführen:</strong></p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">--keys-rotation-create</span></code> (Schlüssel mit Status <code class="docutils literal notranslate"><span class="pre">accepted</span></code>) und auf alle Instanzen verteilen, dann neu laden oder neu starten.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--keys-rotation-activate</span> <span class="pre">&lt;id&gt;</span></code>, wieder verteilen und neu laden.</p></li>
+</ol>
+<p><strong>Regelmäßig rotieren</strong> (in der Verantwortung der Administratoren):</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">--keys-rotation-add</span></code>, verteilen und neu laden.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--keys-rotation-activate</span> <span class="pre">&lt;id&gt;</span></code> mit dem neuen Schlüssel, verteilen und neu laden.</p></li>
+<li><p>Nach einer Übergangszeit (z. B. einer Woche) den alten Schlüssel mit <code class="docutils literal notranslate"><span class="pre">--keys-rotation-remove</span> <span class="pre">&lt;id&gt;</span></code> entfernen, verteilen und neu laden.
+Benutzer, deren Cookies noch mit dem alten Schlüssel verschlüsselt sind, müssen sich neu anmelden.</p></li>
+</ol>
+<p><strong>Notfall</strong> (ein Schlüssel ist bekannt geworden):</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">--keys-rotation-create</span> <span class="pre">--active</span> <span class="pre">--force</span></code> ersetzt alle Schlüssel durch einen neuen, aktiven Schlüssel.</p></li>
+<li><p>Sofort auf alle Instanzen verteilen und neu laden. Alle Benutzer müssen sich neu anmelden.</p></li>
+</ol>
+</section>
+</section>
 </section>
 
 
@@ -320,6 +410,12 @@ Details und weitere Einstellungen (Passwortregeln, Schutz vor Brute-Force-Angrif
 <li><a class="reference internal" href="#anmeldemoglichkeiten-in-offentlich-zuganglichen-instanzen-deaktivieren">Anmeldemöglichkeiten in öffentlich zugänglichen Instanzen deaktivieren</a><ul>
 <li><a class="reference internal" href="#api-konfigurationsdatei-config-api-config">API-Konfigurationsdatei (<code class="docutils literal notranslate"><span class="pre">_config/api.config</span></code>)</a></li>
 <li><a class="reference internal" href="#portal-konfigurationsdatei-config-portal-config">Portal-Konfigurationsdatei (<code class="docutils literal notranslate"><span class="pre">_config/portal.config</span></code>)</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#rotierende-sicherheitsschlussel">Rotierende Sicherheitsschlüssel</a><ul>
+<li><a class="reference internal" href="#schlussel-mit-webgis-deploy-verwalten">Schlüssel mit webgis.deploy verwalten</a></li>
+<li><a class="reference internal" href="#schlussel-ohne-neustart-neu-laden">Schlüssel ohne Neustart neu laden</a></li>
+<li><a class="reference internal" href="#ablauf">Ablauf</a></li>
 </ul>
 </li>
 </ul>

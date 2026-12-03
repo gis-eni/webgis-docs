@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Rotating security keys (step by step) &#8212; WebGIS 2026 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic_mod.css?v=9b2032db" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/eni.css?v=cc740ad6" />
+    <script src="../_static/documentation_options.js?v=fc6fd62b"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/eni.js?v=0ed9d6f8"></script>
+    <script src="../_static/js/theme.js"></script>
+    <script src="../_static/js/petite-vue.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="prev" title="CORS and the HMAC endpoint" href="cors.html" /> 
+  </head><body data-dark_mode_code_blocks="true">
+
+<div id="top_nav">
+    
+
+    <nav>
+        
+            
+        
+
+        <p id="toggle_sidebar">
+            <a href="#" title="Toggle sidebar">|||</a>
+        </p>
+
+        <a id="eni_home_link" href="/index.html" title="Back to overview">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3.172l-8.5 7.653a.75.75 0 0 0 1 1.116L5 11.5V20a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-4h2v4a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-8.5l.5.441a.75.75 0 0 0 1-1.116L12 3.172z"/></svg>
+        </a>
+
+        <h1><a href="../index.html" title="Go to homepage">WebGIS for Admins</a></h1>
+
+        <a id="eni_lang_switch" href="/de/webgis/annex/rotating-keys.html" title="Auf Deutsch wechseln">
+            DE
+        </a>
+
+        <a id="mode_toggle" href="#" @click.prevent="handleClick" :title="mode">
+    <template v-if="mode == 'light'">
+        <svg width="100%" height="100%" viewBox="0 0 79 80" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;"><g id="mode_light"><rect id="Bounds" x="0" y="-0" width="78.623" height="79.049" style="fill:none;"/><circle cx="39.311" cy="39.524" r="15.734" style="fill:#fff;"/><g id="beams"><g id="beam"><path id="beam1" serif:id="beam" d="M44.212,4.901c0,-2.705 -2.196,-4.901 -4.901,-4.901c-2.704,-0 -4.9,2.196 -4.9,4.901l-0,9.614c-0,2.705 2.196,4.901 4.9,4.901c2.705,0 4.901,-2.196 4.901,-4.901l0,-9.614Z" style="fill:#fff;"/></g><g id="beam2" serif:id="beam"><path id="beam3" serif:id="beam" d="M67.48,18.073c1.913,-1.912 1.913,-5.018 0,-6.931c-1.912,-1.912 -5.018,-1.912 -6.931,0l-6.798,6.799c-1.912,1.912 -1.912,5.018 0,6.931c1.913,1.912 5.018,1.912 6.931,-0l6.798,-6.799Z" style="fill:#fff;"/></g><g id="beam4" serif:id="beam"><path id="beam5" serif:id="beam" d="M25.728,61.108c1.912,-1.913 1.912,-5.018 -0,-6.931c-1.913,-1.913 -5.019,-1.913 -6.931,-0l-6.799,6.798c-1.912,1.913 -1.912,5.019 0,6.931c1.913,1.913 5.019,1.913 6.931,0l6.799,-6.798Z" style="fill:#fff;"/></g><g id="beam6" serif:id="beam"><path id="beam7" serif:id="beam" d="M60.682,54.177c-1.913,-1.913 -5.018,-1.913 -6.931,-0c-1.912,1.913 -1.912,5.018 0,6.931l6.798,6.798c1.913,1.913 5.019,1.913 6.931,0c1.913,-1.912 1.913,-5.018 0,-6.931l-6.798,-6.798Z" style="fill:#fff;"/></g><g id="beam8" serif:id="beam"><path id="beam9" serif:id="beam" d="M4.901,34.623c-2.705,0 -4.901,2.196 -4.901,4.901c0,2.705 2.196,4.901 4.901,4.901l9.614,0c2.705,0 4.901,-2.196 4.901,-4.901c0,-2.705 -2.196,-4.901 -4.901,-4.901l-9.614,0Z" style="fill:#fff;"/></g><g id="beam10" serif:id="beam"><path id="beam11" serif:id="beam" d="M44.212,64.534c0,-2.705 -2.196,-4.901 -4.901,-4.901c-2.704,-0 -4.9,2.196 -4.9,4.901l-0,9.614c-0,2.705 2.196,4.901 4.9,4.901c2.705,-0 4.901,-2.196 4.901,-4.901l0,-9.614Z" style="fill:#fff;"/></g><g id="beam12" serif:id="beam"><path id="beam13" serif:id="beam" d="M18.929,11.142c-1.912,-1.912 -5.018,-1.912 -6.931,0c-1.912,1.913 -1.912,5.019 0,6.931l6.799,6.799c1.912,1.912 5.018,1.912 6.931,-0c1.912,-1.913 1.912,-5.019 -0,-6.931l-6.799,-6.799Z" style="fill:#fff;"/></g><g id="beam14" serif:id="beam"><path id="beam15" serif:id="beam" d="M64.108,34.623c-2.705,0 -4.901,2.196 -4.901,4.901c-0,2.705 2.196,4.901 4.901,4.901l9.614,0c2.705,0 4.901,-2.196 4.901,-4.901c-0,-2.705 -2.196,-4.901 -4.901,-4.901l-9.614,0Z" style="fill:#fff;"/></g></g></g></svg>
+    </template>
+
+    <template v-if="mode == 'dark'">
+        <svg width="100%" height="100%" viewBox="0 0 79 80" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;"><g id="mode_dark"><rect id="Bounds" x="0" y="-0" width="78.623" height="79.049" style="fill:none;"/><circle cx="39.311" cy="39.524" r="15.734" style="fill:#fff;"/><g id="beams"><g id="beam"><path id="beam1" serif:id="beam" d="M44.212,14.515c0,-2.705 -2.196,-4.901 -4.901,-4.901c-2.704,0 -4.901,2.196 -4.901,4.901c0,2.705 2.197,4.901 4.901,4.901c2.705,0 4.901,-2.196 4.901,-4.901Z" style="fill:#fff;"/></g><g id="beam2" serif:id="beam"><path id="beam3" serif:id="beam" d="M60.662,24.892c1.902,-1.902 1.902,-4.99 0,-6.892l-0.04,-0.039c-1.901,-1.902 -4.989,-1.902 -6.891,-0c-1.901,1.901 -1.901,4.989 0,6.891l0.04,0.04c1.902,1.901 4.989,1.901 6.891,-0Z" style="fill:#fff;"/></g><g id="beam4" serif:id="beam"><path id="beam5" serif:id="beam" d="M25.732,61.103c1.91,-1.91 1.91,-5.011 0,-6.921l-0.009,-0.01c-1.91,-1.91 -5.012,-1.91 -6.921,-0c-1.91,1.91 -1.91,5.011 -0,6.921l0.01,0.01c1.909,1.91 5.011,1.91 6.92,-0Z" style="fill:#fff;"/></g><g id="beam6" serif:id="beam"><path id="beam7" serif:id="beam" d="M60.672,54.167c-1.907,-1.907 -5.004,-1.907 -6.911,0l-0.02,0.02c-1.907,1.907 -1.907,5.004 0,6.911c1.907,1.907 5.004,1.907 6.911,-0l0.02,-0.02c1.907,-1.907 1.907,-5.004 0,-6.911Z" style="fill:#fff;"/></g><g id="beam8" serif:id="beam"><path id="beam9" serif:id="beam" d="M14.52,34.623c-2.702,0 -4.896,2.194 -4.896,4.896l0,0.01c0,2.702 2.194,4.896 4.896,4.896c2.702,0 4.896,-2.194 4.896,-4.896l-0,-0.01c-0,-2.702 -2.194,-4.896 -4.896,-4.896Z" style="fill:#fff;"/></g><g id="beam10" serif:id="beam"><path id="beam11" serif:id="beam" d="M44.212,64.534c0,-2.705 -2.196,-4.901 -4.901,-4.901c-2.704,-0 -4.901,2.196 -4.901,4.901c0,2.704 2.197,4.9 4.901,4.9c2.705,0 4.901,-2.196 4.901,-4.9Z" style="fill:#fff;"/></g><g id="beam12" serif:id="beam"><path id="beam13" serif:id="beam" d="M25.73,17.943c-1.911,-1.911 -5.015,-1.911 -6.926,0l-0.005,0.005c-1.911,1.911 -1.911,5.015 0,6.926c1.911,1.911 5.015,1.911 6.926,0l0.005,-0.005c1.911,-1.911 1.911,-5.014 -0,-6.926Z" style="fill:#fff;"/></g><g id="beam14" serif:id="beam"><path id="beam15" serif:id="beam" d="M64.098,34.623c-2.699,0 -4.891,2.192 -4.891,4.892l-0,0.019c-0,2.699 2.192,4.891 4.891,4.891c2.7,0 4.892,-2.192 4.892,-4.891l0,-0.019c0,-2.7 -2.192,-4.892 -4.892,-4.892Z" style="fill:#fff;"/></g></g></g></svg>
+    </template>
+
+    <template v-if="mode == 'darkest'">
+        <svg width="100%" height="100%" viewBox="0 0 79 80" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;"><g id="mode_darkest"><rect id="Bounds" x="0" y="-0" width="78.623" height="79.049" style="fill:none;"/><path d="M39.315,23.791c8.684,-0 15.734,7.05 15.734,15.733c0,8.684 -7.05,15.734 -15.734,15.734c-8.683,0 -15.733,-7.05 -15.733,-15.734c-0,-8.683 7.05,-15.733 15.733,-15.733Zm0,4.737c6.069,0 10.997,4.927 10.997,10.996c-0,6.069 -4.928,10.996 -10.997,10.996c-6.068,0 -10.996,-4.927 -10.996,-10.996c0,-6.069 4.928,-10.996 10.996,-10.996Z" style="fill:#fff;"/><g id="beams"><g id="beam"><path id="beam1" serif:id="beam" d="M44.216,14.515c0,-2.705 -2.196,-4.901 -4.901,-4.901c-2.704,0 -4.9,2.196 -4.9,4.901c-0,2.705 2.196,4.901 4.9,4.901c2.705,0 4.901,-2.196 4.901,-4.901Z" style="fill:#fff;"/></g><g id="beam2" serif:id="beam"><path id="beam3" serif:id="beam" d="M60.666,24.892c1.902,-1.902 1.902,-4.99 0,-6.892l-0.04,-0.039c-1.901,-1.902 -4.989,-1.902 -6.891,-0c-1.901,1.901 -1.901,4.989 0,6.891l0.04,0.04c1.902,1.901 4.99,1.901 6.891,-0Z" style="fill:#fff;"/></g><g id="beam4" serif:id="beam"><path id="beam5" serif:id="beam" d="M25.737,61.103c1.909,-1.91 1.909,-5.011 -0,-6.921l-0.01,-0.01c-1.91,-1.91 -5.011,-1.91 -6.921,-0c-1.91,1.91 -1.91,5.011 -0,6.921l0.01,0.01c1.91,1.91 5.011,1.91 6.921,-0Z" style="fill:#fff;"/></g><g id="beam6" serif:id="beam"><path id="beam7" serif:id="beam" d="M60.676,54.167c-1.907,-1.907 -5.004,-1.907 -6.911,0l-0.02,0.02c-1.907,1.907 -1.907,5.004 0,6.911c1.907,1.907 5.004,1.907 6.911,-0l0.02,-0.02c1.907,-1.907 1.907,-5.004 0,-6.911Z" style="fill:#fff;"/></g><g id="beam8" serif:id="beam"><path id="beam9" serif:id="beam" d="M14.524,34.623c-2.702,0 -4.896,2.194 -4.896,4.896l0,0.01c0,2.702 2.194,4.896 4.896,4.896c2.702,0 4.896,-2.194 4.896,-4.896l0,-0.01c0,-2.702 -2.194,-4.896 -4.896,-4.896Z" style="fill:#fff;"/></g><g id="beam10" serif:id="beam"><path id="beam11" serif:id="beam" d="M44.216,64.534c0,-2.705 -2.196,-4.901 -4.901,-4.901c-2.704,-0 -4.9,2.196 -4.9,4.901c-0,2.704 2.196,4.9 4.9,4.9c2.705,0 4.901,-2.196 4.901,-4.9Z" style="fill:#fff;"/></g><g id="beam12" serif:id="beam"><path id="beam13" serif:id="beam" d="M25.734,17.943c-1.911,-1.911 -5.015,-1.911 -6.926,0l-0.005,0.005c-1.911,1.911 -1.911,5.015 0,6.926c1.911,1.911 5.015,1.911 6.926,0l0.005,-0.005c1.911,-1.911 1.911,-5.014 0,-6.926Z" style="fill:#fff;"/></g><g id="beam14" serif:id="beam"><path id="beam15" serif:id="beam" d="M64.103,34.623c-2.7,0 -4.892,2.192 -4.892,4.892l-0,0.019c-0,2.699 2.192,4.891 4.892,4.891c2.699,0 4.891,-2.192 4.891,-4.891l0,-0.019c0,-2.7 -2.192,-4.892 -4.891,-4.892Z" style="fill:#fff;"/></g></g></g></svg>
+    </template>
+</a>
+
+<script>
+(function() {
+    const LOCAL_STORAGE_KEY = 'piccoloThemeMode'
+
+    var initialMode = localStorage.getItem(LOCAL_STORAGE_KEY)
+
+    if (initialMode) {
+        // Make sure the value in local storage is valid
+        if (['light', 'dark', 'darkest'].indexOf(initialMode) == -1) {
+            initialMode = 'light'
+            localStorage.setItem(LOCAL_STORAGE_KEY, initialMode)
+        }
+    } else {
+        // Check if the client prefers dark mode
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            initialMode = 'dark'
+        } else {
+            initialMode = 'light'
+        }
+        localStorage.setItem(LOCAL_STORAGE_KEY, initialMode)
+    }
+
+    document.documentElement.dataset.mode = initialMode
+
+    PetiteVue.createApp({
+        'mode': initialMode,
+        handleClick() {
+            let currentMode = this.mode
+
+            if (currentMode == 'light') {
+                this.mode = 'dark'
+            } else if (currentMode == 'dark') {
+                this.mode = 'darkest'
+            } else if (currentMode == 'darkest') {
+                this.mode = 'light'
+            }
+
+            document.documentElement.dataset.mode = this.mode
+            localStorage.setItem(LOCAL_STORAGE_KEY, this.mode)
+
+            console.log(this.mode)
+        }
+    }).mount('#mode_toggle')
+})()
+</script>
+            <p class="mobile_search_link">
+                <a href="../search.html" title="Search">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 65 64" fill-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2">
+                        <path d="M14.873 40.009c-2.315-3.943-3.642-8.532-3.642-13.429C11.231 11.91 23.141 0 37.811 0s26.58 11.91 26.58 26.58-11.91 26.58-26.58 26.58a26.44 26.44 0 0 1-14.277-4.161L9.739 62.794a3.12 3.12 0 0 1-4.413 0L.913 58.382c-1.217-1.218-1.217-3.196 0-4.413l13.96-13.96zM37.811 8.054c10.225 0 18.526 8.301 18.526 18.526s-8.301 18.526-18.526 18.526-18.526-8.301-18.526-18.526S27.586 8.054 37.811 8.054z" fill="#fff" />
+                    </svg>
+                </a>
+            </p>
+        
+
+        <div class="searchbox_wrapper">
+            
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+        </div>
+    </nav>
+</div>
+
+    
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper"><p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../installation/index.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../run/index.html">Running WebGIS Applications</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../config/index.html">Configuration (post-installation)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../apps/index.html">WebGIS Applications</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../extended_config/index.html">Extended Tool Configuration</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Appendix</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="security.html">Security Measures for the WebGIS Portal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geocodes.html">Geo Codes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ags-spatial-query.html">ArcGIS Server Spatial-Query Workaround</a></li>
+<li class="toctree-l2"><a class="reference internal" href="logging.html">Application Logging (Console / OpenTelemetry / Serilog / Seq)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="expressions.html">Expressions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cors.html">CORS and the HMAC endpoint</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Rotating security keys (step by step)</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <section id="rotating-security-keys-step-by-step">
+<span id="annex-rotating-keys"></span><h1>Rotating security keys (step by step)<a class="headerlink" href="#rotating-security-keys-step-by-step" title="Link to this heading">¶</a></h1>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 8.26.4904.</span></p>
+</div>
+<p>This guide describes how to introduce rotating security keys (<code class="docutils literal notranslate"><span class="pre">keys.rotation.config</span></code>) and how to replace them regularly.
+It is intended for WebGIS operators without in-depth IT knowledge. The technical background is described in
+<a class="reference internal" href="../config/hardening/index.html#hardening-rotation-keys"><span class="std std-ref">Rotating security keys</span></a>.</p>
+<nav class="contents local" id="contents-of-this-page">
+<p class="topic-title">Contents of this page</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#what-is-it-about" id="id1">What is it about?</a></p></li>
+<li><p><a class="reference internal" href="#before-you-start" id="id2">Before you start</a></p></li>
+<li><p><a class="reference internal" href="#recurring-tasks" id="id3">Recurring tasks</a></p>
+<ul>
+<li><p><a class="reference internal" href="#distributing-the-file" id="id4">Distributing the file</a></p></li>
+<li><p><a class="reference internal" href="#reloading-the-keys" id="id5">Reloading the keys</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#introducing-rotating-keys" id="id6">Introducing rotating keys</a></p></li>
+<li><p><a class="reference internal" href="#rotating-regularly" id="id7">Rotating regularly</a></p></li>
+<li><p><a class="reference internal" href="#emergency-a-key-has-become-known" id="id8">Emergency: a key has become known</a></p></li>
+<li><p><a class="reference internal" href="#problems-and-solutions" id="id9">Problems and solutions</a></p></li>
+</ul>
+</nav>
+<section id="what-is-it-about">
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">What is it about?</a><a class="headerlink" href="#what-is-it-about" title="Link to this heading">¶</a></h2>
+<p>WebGIS encrypts values such as login cookies with a key. So far this is always the default key from <code class="docutils literal notranslate"><span class="pre">keys.config</span></code>,
+which never changes. With rotating keys, the key for short-lived values can be replaced regularly.
+If a key becomes known, it can be replaced immediately.</p>
+<p>Two terms are enough to understand it:</p>
+<ul class="simple">
+<li><p><strong>active key</strong> (<code class="docutils literal notranslate"><span class="pre">active</span></code>): New cookies and tokens are encrypted with it. There is never more than one.</p></li>
+<li><p><strong>accepted key</strong> (<code class="docutils literal notranslate"><span class="pre">accepted</span></code>): Cookies and tokens encrypted with it are still accepted, but no new ones are
+created with it.</p></li>
+</ul>
+<p>So a key always goes through the same stages: <strong>new (accepted)</strong> → <strong>active</strong> → <strong>accepted</strong> → <strong>removed</strong>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">keys.config</span></code> is <strong>never</strong> changed in the process. It is still needed for permanently stored values (e.g. saved maps)
+and must be protected as before.</p>
+</div>
+</section>
+<section id="before-you-start">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">Before you start</a><a class="headerlink" href="#before-you-start" title="Link to this heading">¶</a></h2>
+<p>Have the following ready:</p>
+<ol class="arabic">
+<li><p><strong>The webgis.deploy directory</strong>, e.g. <code class="docutils literal notranslate"><span class="pre">C:\deploy\webgis</span></code> (see <a class="reference internal" href="../installation/webgis_deploy.html"><span class="doc">Installation with webgis.deploy</span></a>).
+All commands on this page are run there in a command prompt (<code class="docutils literal notranslate"><span class="pre">cmd</span></code> or PowerShell).
+webgis.deploy manages the key file as <code class="docutils literal notranslate"><span class="pre">_deploy_repository\keys.rotation.config</span></code>.</p></li>
+<li><p><strong>A list of all instances</strong> that belong together: API, Portal, CMS and further instances of your organization
+that exchange data (e.g. target instances of a CMS upload). Note for each instance:</p>
+<ul class="simple">
+<li><p>the address (e.g. <code class="docutils literal notranslate"><span class="pre">https://my-webgis-api</span></code>),</p></li>
+<li><p>the <strong>keys directory</strong>. This is the directory containing <code class="docutils literal notranslate"><span class="pre">keys.config</span></code>, usually
+<code class="docutils literal notranslate"><span class="pre">webgis-repository\security\keys</span></code> or the path from <code class="docutils literal notranslate"><span class="pre">shared-crypto-keys-path</span></code>.</p></li>
+</ul>
+<p>If several instances use the same (shared) keys directory, the file only has to be copied there once.</p>
+</li>
+<li><p><strong>The password for secured endpoints</strong> (<code class="docutils literal notranslate"><span class="pre">secure-endpoint-url-password</span></code> in the <code class="docutils literal notranslate"><span class="pre">security</span></code> section of <code class="docutils literal notranslate"><span class="pre">api.config</span></code> and
+<code class="docutils literal notranslate"><span class="pre">portal.config</span></code>, see <a class="reference internal" href="security.html#annex-security-endpoints"><span class="std std-ref">Secured endpoints</span></a>). It is needed to reload the keys without a restart.
+If no password is configured, the applications must be restarted instead.</p></li>
+<li><p><strong>A backup</strong> of the keys directory of every instance.</p></li>
+</ol>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>Never edit the file <code class="docutils literal notranslate"><span class="pre">keys.rotation.config</span></code> by hand. A corrupt file prevents the application from starting.
+Always use the <code class="docutils literal notranslate"><span class="pre">webgis.deploy</span></code> commands on this page.</p>
+</div>
+</section>
+<section id="recurring-tasks">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">Recurring tasks</a><a class="headerlink" href="#recurring-tasks" title="Link to this heading">¶</a></h2>
+<p>The following two tasks occur several times in every procedure.</p>
+<section id="distributing-the-file">
+<span id="annex-rotating-keys-distribute"></span><h3><a class="toc-backref" href="#id4" role="doc-backlink">Distributing the file</a><a class="headerlink" href="#distributing-the-file" title="Link to this heading">¶</a></h3>
+<p>The file <code class="docutils literal notranslate"><span class="pre">_deploy_repository\keys.rotation.config</span></code> must be copied to the keys directory of <strong>every</strong> instance.
+There are two ways to do this:</p>
+<ul>
+<li><p>The next deployment with webgis.deploy copies the file automatically (like <code class="docutils literal notranslate"><span class="pre">keys.config</span></code>).</p></li>
+<li><p>Without a deployment, copy it to a keys directory with <code class="docutils literal notranslate"><span class="pre">--keys-rotation-copy</span></code>. Repeat the command for every
+keys directory:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>webgis.deploy.exe --keys-rotation-copy --target \\server1\webgis-repository\security\keys
+webgis.deploy.exe --keys-rotation-copy --target \\server2\webgis-repository\security\keys
+</pre></div>
+</div>
+<p>Every other <code class="docutils literal notranslate"><span class="pre">--keys-rotation-*</span></code> command can also be called with <code class="docutils literal notranslate"><span class="pre">--target</span></code>. The changed file is then copied to
+this directory right away.</p>
+</li>
+</ul>
+</section>
+<section id="reloading-the-keys">
+<span id="annex-rotating-keys-reload"></span><h3><a class="toc-backref" href="#id5" role="doc-backlink">Reloading the keys</a><a class="headerlink" href="#reloading-the-keys" title="Link to this heading">¶</a></h3>
+<p>The applications only read the file at startup. After distributing it, every instance must reload the keys.
+To do so, open the following addresses in a browser (replace <code class="docutils literal notranslate"><span class="pre">YOUR-PASSWORD</span></code> with the password for secured endpoints):</p>
+<ul class="simple">
+<li><p>Portal and its API together: <code class="docutils literal notranslate"><span class="pre">https://my-webgis-portal/cache/reloadkeys?reloadApi=true&amp;pwd=YOUR-PASSWORD</span></code></p></li>
+<li><p>further API instances: <code class="docutils literal notranslate"><span class="pre">https://my-webgis-api/cache/reloadkeys?pwd=YOUR-PASSWORD</span></code></p></li>
+<li><p>CMS: log in to the CMS and open <code class="docutils literal notranslate"><span class="pre">https://my-webgis-cms/admin/reloadkeys</span></code></p></li>
+</ul>
+<p>The response should contain <code class="docutils literal notranslate"><span class="pre">&quot;success&quot;:true</span></code>. The value <code class="docutils literal notranslate"><span class="pre">rk_hash</span></code> is a fingerprint of the loaded keys and must be
+<strong>the same on all instances</strong>. If several instances are operated via a message queue, the other instances reload automatically.</p>
+<p>Alternatively, all applications can be restarted (e.g. recycle the application pools in IIS).</p>
+<p>As a check, the portal info page (<code class="docutils literal notranslate"><span class="pre">https://my-webgis-portal/instance/info</span></code>) shows the text
+<strong>Rotation keys match API Instance</strong> in green if portal and API use the same keys.</p>
+</section>
+</section>
+<section id="introducing-rotating-keys">
+<span id="annex-rotating-keys-introduce"></span><h2><a class="toc-backref" href="#id6" role="doc-backlink">Introducing rotating keys</a><a class="headerlink" href="#introducing-rotating-keys" title="Link to this heading">¶</a></h2>
+<p>This procedure is only needed once. The introduction is done in two passes so that there is no interruption.</p>
+<p><strong>Step 1 – Create a new key</strong></p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>webgis.deploy.exe --keys-rotation-create
+</pre></div>
+</div>
+<p>The output contains the <strong>id</strong> of the new key, e.g.:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Created C:\deploy\webgis\_deploy_repository\keys.rotation.config with key 20261203-121951-2778 (accepted)
+</pre></div>
+</div>
+<p>The key is only <em>accepted</em> at first. Nothing changes for users yet.</p>
+<p><strong>Step 2 – Distribute and reload</strong></p>
+<p><a class="reference internal" href="#annex-rotating-keys-distribute"><span class="std std-ref">Distribute</span></a> the file to all instances and <a class="reference internal" href="#annex-rotating-keys-reload"><span class="std std-ref">reload</span></a>.
+Check that <code class="docutils literal notranslate"><span class="pre">rk_hash</span></code> is the same on all instances.</p>
+<p><strong>Step 3 – Activate the key</strong></p>
+<p>Only when <strong>all</strong> instances know the key, activate the id from step 1:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>webgis.deploy.exe --keys-rotation-activate 20261203-121951-2778
+</pre></div>
+</div>
+<p><strong>Step 4 – Distribute and reload again</strong></p>
+<p>As in step 2. From now on, the default key is no longer accepted for cookies and tokens.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>After step 4, <strong>all users must log in again once</strong>, because their previous cookies are still encrypted with the default key.
+It is best to carry out steps 3 and 4 at a quiet time and to inform the users.</p>
+</div>
+</section>
+<section id="rotating-regularly">
+<span id="annex-rotating-keys-rotate"></span><h2><a class="toc-backref" href="#id7" role="doc-backlink">Rotating regularly</a><a class="headerlink" href="#rotating-regularly" title="Link to this heading">¶</a></h2>
+<p>A fixed schedule is recommended, e.g. every three to six months. The operators decide how often to rotate.</p>
+<p><strong>Step 1 – Add a new key</strong></p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>webgis.deploy.exe --keys-rotation-add
+</pre></div>
+</div>
+<p>The output contains the id of the new key, e.g. <code class="docutils literal notranslate"><span class="pre">Added</span> <span class="pre">key</span> <span class="pre">20270301-080000-a1b2</span> <span class="pre">(accepted)</span></code>.</p>
+<p><strong>Step 2 – Distribute and reload</strong></p>
+<p><a class="reference internal" href="#annex-rotating-keys-distribute"><span class="std std-ref">Distribute</span></a> the file to all instances and <a class="reference internal" href="#annex-rotating-keys-reload"><span class="std std-ref">reload</span></a>.</p>
+<p><strong>Step 3 – Activate the new key</strong></p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>webgis.deploy.exe --keys-rotation-activate 20270301-080000-a1b2
+</pre></div>
+</div>
+<p>The previously active key automatically becomes <em>accepted</em>. Logged-in users stay logged in.</p>
+<p><strong>Step 4 – Distribute and reload</strong></p>
+<p>As in step 2.</p>
+<p><strong>Step 5 – Wait for a transition period</strong></p>
+<p>Wait for a transition period, e.g. one week. Users who log in during this time already receive a cookie with the
+new key.</p>
+<p><strong>Step 6 – Remove the old key</strong></p>
+<p>The ids and the status of all keys are shown with:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>webgis.deploy.exe --keys-rotation-list
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>20261203-121951-2778  accepted  created 2026-12-03 12:19 UTC
+20270301-080000-a1b2  active    created 2027-03-01 08:00 UTC
+</pre></div>
+</div>
+<p>Remove the old (<code class="docutils literal notranslate"><span class="pre">accepted</span></code>) key:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>webgis.deploy.exe --keys-rotation-remove 20261203-121951-2778
+</pre></div>
+</div>
+<p><strong>Step 7 – Distribute and reload</strong></p>
+<p>As in step 2. Users whose cookie is still encrypted with the old key must log in again.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The active key cannot be removed. Another key must be activated first.</p>
+</div>
+</section>
+<section id="emergency-a-key-has-become-known">
+<span id="annex-rotating-keys-emergency"></span><h2><a class="toc-backref" href="#id8" role="doc-backlink">Emergency: a key has become known</a><a class="headerlink" href="#emergency-a-key-has-become-known" title="Link to this heading">¶</a></h2>
+<p>If there is a suspicion that a key has fallen into the wrong hands, all keys are replaced immediately:</p>
+<p><strong>Step 1 – Replace all keys with a new, active key</strong></p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>webgis.deploy.exe --keys-rotation-create --active --force
+</pre></div>
+</div>
+<p><strong>Step 2 – Distribute and reload immediately</strong></p>
+<p>All users must log in again. In this case this is intended.</p>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">keys.config</span></code> (the default key) itself is affected, rotating is not sufficient, because it also protects permanently
+stored values. In this case, contact your WebGIS support.</p>
+</div>
+</section>
+<section id="problems-and-solutions">
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">Problems and solutions</a><a class="headerlink" href="#problems-and-solutions" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 40.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Problem</p></th>
+<th class="head"><p>Solution</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Users are logged out repeatedly or maps in the portal do not load.</p></td>
+<td><p>The instances use different keys. Compare <code class="docutils literal notranslate"><span class="pre">rk_hash</span></code> of all instances, <a class="reference internal" href="#annex-rotating-keys-distribute"><span class="std std-ref">distribute</span></a>
+the file again and <a class="reference internal" href="#annex-rotating-keys-reload"><span class="std std-ref">reload</span></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>The portal info page shows <strong>Warning - Rotation keys differ from API Instance</strong>.</p></td>
+<td><p>Portal and API have loaded different keys. Call <code class="docutils literal notranslate"><span class="pre">cache/reloadkeys?reloadApi=true</span></code> on the portal.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reloadkeys</span></code> returns <code class="docutils literal notranslate"><span class="pre">&quot;success&quot;:false</span></code>.</p></td>
+<td><p>The file in the keys directory is corrupt. The previous keys stay active. Distribute the file from
+<code class="docutils literal notranslate"><span class="pre">_deploy_repository</span></code> again.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reloadkeys</span></code> returns status code 401.</p></td>
+<td><p>The password is missing or wrong, or no <code class="docutils literal notranslate"><span class="pre">secure-endpoint-url-password</span></code> is configured. Alternatively, restart the
+application.</p></td>
+</tr>
+<tr class="row-even"><td><p>The application no longer starts. The log contains an error mentioning <code class="docutils literal notranslate"><span class="pre">keys.rotation.config</span></code>.</p></td>
+<td><p>The file is corrupt. Distribute the file from <code class="docutils literal notranslate"><span class="pre">_deploy_repository</span></code> again or restore the backup.</p></td>
+</tr>
+<tr class="row-odd"><td><p>A CMS upload to another instance fails.</p></td>
+<td><p>The target instance has different keys. Distribute the file there as well and reload.</p></td>
+</tr>
+<tr class="row-even"><td><p>Rotating keys should be disabled again.</p></td>
+<td><p>Delete the file <code class="docutils literal notranslate"><span class="pre">keys.rotation.config</span></code> from all keys directories and restart all instances. After that,
+the default key applies again. All users must log in again.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+    
+        <div id="show_right_sidebar">
+            <p><a class="toggle_right_sidebar" href="#"><span class="icon">&lt;</span><span>Page contents</span></a></p>
+        </div>
+
+        <div id="right_sidebar">
+            <p><a class="toggle_right_sidebar" href="#"><span class="icon">&gt;</span><span>Page contents:</span></a></p>
+            <div class="page_toc">
+                <ul>
+<li><a class="reference internal" href="#">Rotating security keys (step by step)</a><ul>
+<li><a class="reference internal" href="#what-is-it-about">What is it about?</a></li>
+<li><a class="reference internal" href="#before-you-start">Before you start</a></li>
+<li><a class="reference internal" href="#recurring-tasks">Recurring tasks</a><ul>
+<li><a class="reference internal" href="#distributing-the-file">Distributing the file</a></li>
+<li><a class="reference internal" href="#reloading-the-keys">Reloading the keys</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#introducing-rotating-keys">Introducing rotating keys</a></li>
+<li><a class="reference internal" href="#rotating-regularly">Rotating regularly</a></li>
+<li><a class="reference internal" href="#emergency-a-key-has-become-known">Emergency: a key has become known</a></li>
+<li><a class="reference internal" href="#problems-and-solutions">Problems and solutions</a></li>
+</ul>
+</li>
+</ul>
+
+            </div>
+        </div>
+    
+
+      <div class="clearer"></div>
+    </div>
+    <div class="button_nav_wrapper">
+        <div class="button_nav">
+            <div class="left">
+                
+                <a href="cors.html">
+                    <span class="icon">&lt;</span><span>CORS and the HMAC endpoint</span></a>
+                
+            </div>
+
+            <div class="right">
+                
+            </div>
+        </div>
+    </div>
+
+
+    <div class="footer" role="contentinfo">
+    &#169; Copyright 2026, ENIE.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+    </div>
+
+<p id="theme_credit">Styled using the <a href="https://github.com/piccolo-orm/piccolo_theme">Piccolo Theme</a></p>
+  </body>
+</html>

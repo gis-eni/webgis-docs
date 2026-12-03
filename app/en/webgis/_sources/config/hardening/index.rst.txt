@@ -164,3 +164,103 @@ Portal configuration file (``_config/portal.config``)
    </configuration>
 
 Once this setting has been made in both configuration files, **login for users in the public instance is disabled**.
+
+.. _hardening-rotation-keys:
+
+Rotating security keys
+======================
+
+.. versionadded:: 8.26.4904
+
+WebGIS encrypts and signs values that are also visible on the client (e.g. cookies, tokens) with the default key from the
+file ``keys.config`` in the directory ``webgis-repository/security/keys`` (or ``shared-crypto-keys-path``).
+This key is not changed, because it is also used to create **persistently stored** values (e.g. signatures in saved maps).
+
+Optionally, a file ``keys.rotation.config`` can be placed in the same directory. It contains keys that can be replaced
+regularly. They are used for all **short-lived** values, e.g. login cookies, access tokens (JWT) and
+encrypted parameters. Persistently stored values (service connections, images in portal content, signatures of
+visibility filters and dynamic content) keep using the default key.
+
+Each key in ``keys.rotation.config`` has one of two states:
+
+- ``accepted``: Values encrypted with this key are accepted. New values are not encrypted with it.
+- ``active``: New values are encrypted with this key. There is at most one active key.
+
+The behavior depends on the content of the file:
+
+- **No file:** Everything works as before with the default key.
+- **Only keys with status** ``accepted``: Encryption still uses the default key. Values encrypted with the keys
+  from the file are accepted in addition. This state is used to distribute new keys without interruption.
+- **One key with status** ``active``: Short-lived values are only encrypted and validated with the keys from the file.
+  The default key is **no longer** accepted for them. Existing login cookies become invalid, users have to log in again.
+
+.. important::
+
+   All instances that exchange data (API, portal, CMS and other instances of the same organization, e.g. for a CMS upload)
+   must use the same ``keys.rotation.config``. If the file is invalid, the application does not start.
+
+.. note::
+
+   The rotating keys protect short-lived values. If the default key from ``keys.config`` becomes known, persistently stored
+   values are still affected. Therefore ``keys.config`` must still be protected.
+
+Managing keys with webgis.deploy
+--------------------------------
+
+The file is created and edited with ``webgis.deploy`` in the directory ``_deploy_repository``. It is not meant to be edited manually.
+With every deployment it is copied (like ``keys.config``) into the ``security/keys`` directory of the profile.
+
+.. code-block:: text
+
+   --keys-rotation-create [--active] [--force]  Create a new file with one key (accepted or active)
+                                                --force replaces all existing keys (emergency)
+   --keys-rotation-add                          Add a new accepted key
+   --keys-rotation-activate <id>                Make the key active (all others become accepted)
+   --keys-rotation-remove <id>                  Remove a key (not possible for the active key)
+   --keys-rotation-list                         List key ids, status and creation date
+   --keys-rotation-copy                         Copy the file to --target
+   --target <path>                              Also copy the file to this keys directory
+
+Example:
+
+.. code-block:: text
+
+   webgis.deploy --keys-rotation-add --target \\server\webgis-repository\security\keys
+
+Reloading keys without restart
+------------------------------
+
+The keys are read when the application starts. They can be reloaded without a restart via the following endpoints:
+
+- API: ``https://my-webgis-api/cache/reloadkeys``
+- Portal: ``https://my-webgis-portal/cache/reloadkeys`` (with ``?reloadApi=true`` the keys of the API are reloaded first)
+- CMS: ``https://my-webgis-cms/admin/reloadkeys`` (CMS login required)
+
+The endpoints of API and portal are only accessible with the credentials from the ``security`` section
+(``secure-endpoint-url-password`` or Basic Authentication, see :ref:`annex-security-endpoints`). If no credentials are configured,
+the endpoint is blocked. If several instances are operated via a message queue, the other instances reload the keys as well.
+
+The response contains a hash of the loaded keys (``rk_hash``). It is also shown under ``/instance/info``.
+The info page of the portal shows whether portal and API use the same keys.
+
+Procedure
+---------
+
+A detailed step-by-step guide is available in :ref:`annex-rotating-keys`.
+
+**Introduction:**
+
+1. ``--keys-rotation-create`` (key with status ``accepted``), distribute to all instances, then reload or restart.
+2. ``--keys-rotation-activate <id>``, distribute again and reload.
+
+**Regular rotation** (responsibility of the administrators):
+
+1. ``--keys-rotation-add``, distribute and reload.
+2. ``--keys-rotation-activate <id>`` with the new key, distribute and reload.
+3. After a transition period (e.g. one week) remove the old key with ``--keys-rotation-remove <id>``, distribute and reload.
+   Users whose cookies are still encrypted with the old key have to log in again.
+
+**Emergency** (a key has become known):
+
+1. ``--keys-rotation-create --active --force`` replaces all keys with a new, active key.
+2. Distribute to all instances immediately and reload. All users have to log in again.
