@@ -507,6 +507,25 @@ If the user now wants to print a map with this layout, they can select from obje
 
 Database texts can thus be made dependent on an object located on the map.
 
+.. _print-layout-sql-placeholders:
+
+Placeholders in SQL queries
+---------------------------
+
+.. versionchanged:: 8.26.4903
+   User values are passed to SQL queries as parameters instead of being inserted as text (protection against SQL injection).
+
+In the SQL queries of `<dbtext>` (attribute `sql`) and `<constraint>` (attribute `value` with `connectionid`), the placeholders for user values – `[HEADERID]`, `[TITLE]`, `[PURPOSE]`, `[SECTION]`, `[USER]` and freely defined user texts – are passed as database parameters:
+
+* `'[HEADERID]'` (with quotes) is replaced by a parameter including the quotes.
+* `[HEADERID]` (without quotes) is also replaced by a parameter; integer values are passed as numbers.
+
+Existing queries such as `WHERE RoutenID=[HEADERID]` or `WHERE Name='[TITLE]'` therefore keep working.
+
+If a placeholder is located **inside** a text literal (e.g. `LIKE '%[TITLE]%'`), the query no longer works. Such queries must be changed to a concatenation, e.g. `LIKE '%' || [TITLE] || '%'` (SQL Server: `'%' + [TITLE] + '%'`).
+
+System-generated values (e.g. `[SCALE]`, `[DATE]`, coordinates) are still inserted as text.
+
 Constraints
 =========================
 
