@@ -136,6 +136,10 @@ Abschnitt ``Security``
        Der Host der Portal-Url und der API-Url sind immer erlaubt. Es sind nur ``http``- und ``https``-Ziele zulässig. Nicht erlaubte Ziele werden nicht signiert und die Weiterleitung wird verworfen. Mit ``*.`` am Anfang werden auch alle Subdomains erlaubt. Es sollten nur **eigene** Hosts eingetragen werden. Siehe :ref:`annex-security-redirects`.
 
        .. versionadded:: 8.26.4601
+   * - `encode-app-template-query-parameters`
+     - Standard: `true`. Werte, die einer Portal-App über `?parameters=key=value|...` übergeben werden, werden für JavaScript-Strings codiert. Platzhalter, die im Template außerhalb eines Strings stehen (z. B. `{{title}}`), sowie Werte, die mit `javascript:`, `vbscript:` oder `data:` beginnen, werden dabei nicht ersetzt. Mit `false` werden die Werte wie bisher unverändert eingesetzt (unsicher, Cross-Site-Scripting). In der App gespeicherte Parameter sind nicht betroffen.
+
+       .. versionadded:: 8.26.4904
    * - ``instance-profile``
      - ``internet`` oder ``intranet``. Gibt an, wie das Portal betrieben wird. Der :ref:`Security-Bericht <annex-security-report>` der API zeigt für das Portal dann nur die Bewertung für dieses Profil. Ohne Eintrag werden beide Bewertungen angezeigt.
 
