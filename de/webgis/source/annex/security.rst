@@ -158,11 +158,26 @@ des Passworts oder der Zwei-Faktor-Authentifizierung andere Sitzungen ungültig 
   ``0`` = unbegrenzt, nicht empfohlen).
 - ``session-idle-timeout-minutes``: Abmeldung nach Inaktivität (Standard ``0`` = aus). Im Internet z. B. 30 bis 60 Minuten.
 
-Das Anmelde-Cookie des **Portals** (``webgis5core-portal-auth2``) verwendet ein neues Format
-und enthält ein Ablaufdatum, das bei jedem Zugriff geprüft wird. Ungültige oder abgelaufene Cookies werden verworfen und gelöscht.
-Cookies im alten Format werden nicht mehr akzeptiert, Benutzer müssen sich nach dem Update einmal
-neu anmelden. Als Übergangslösung kann ``security:accept-legacy-auth-cookie`` in der ``portal.config`` auf ``true`` gesetzt werden
-(:ref:`Details <portal-config-security>`). Bei mehreren Portal-Instanzen (Cluster) sollten alle Instanzen gleichzeitig aktualisiert werden.
+Das Anmelde-Cookie des **Portals** (``webgis5core-portal-auth2``) ist verschlüsselt und enthält nur noch einen Verweis auf eine
+**serverseitige Sitzung**. Benutzer, Rollen und Ablaufdatum liegen im Cache des Portals (``cache-provider``,
+:ref:`Details <portal-config-cache>`) und werden bei jedem Zugriff geprüft:
+
+- Beim **Abmelden** wird die Sitzung am Server gelöscht. Ein kopiertes Cookie ist danach ungültig.
+- Bei jeder Anmeldung entsteht eine neue Sitzung, die vorherige Sitzung des Browsers wird gelöscht.
+- Ist der Cache nicht erreichbar, gilt der Benutzer als nicht angemeldet.
+- Mit ``security:auth-cookie-generation`` in der ``portal.config`` können alle Anmeldungen auf einmal ungültig gemacht werden
+  (:ref:`Details <portal-config-security>`).
+- Bei mehreren Portal-Instanzen müssen alle Instanzen denselben ``cache-provider`` verwenden. Mit ``cache-aside-provider`` = ``inapp``
+  kann eine abgemeldete Sitzung auf den anderen Instanzen noch bis zu ``cache-aside-connectionstring`` Sekunden gültig sein. In diesem
+  Fall wird ``redis`` als Cache Aside empfohlen.
+- Die Cache-Provider ``db`` und ``fs`` löschen abgelaufene Einträge nicht (``fs`` nur beim Start). Abgelaufene Sitzungen werden
+  beim nächsten Zugriff verworfen, bleiben aber bis dahin im Cache.
+
+Cookies älterer Versionen werden nicht mehr akzeptiert, Benutzer müssen sich nach dem Update einmal neu anmelden. Bei mehreren
+Portal-Instanzen (Cluster) sollten alle Instanzen gleichzeitig aktualisiert werden.
+
+.. versionchanged:: 8.26.5001
+   Serverseitige Sitzungen für das Anmelde-Cookie des Portals, ``security:accept-legacy-auth-cookie`` entfällt.
 
 Die Anmelde-Cookies von **API** und **CMS** werden mit einem authentifizierten Verfahren (AES-GCM) verschlüsselt und können nicht
 manipuliert werden. Cookies im alten Format werden nicht akzeptiert (es gibt keine Übergangseinstellung), Benutzer müssen sich nach dem
@@ -646,12 +661,6 @@ Empfehlungen gelten für Standardinstallationen. Dort, wo nicht anders angegeben
      - Hoch
      - ``false``; interne CA im Zertifikatsspeicher des Servers installieren
      - ``false``; ``true`` nur für Legacy-Dienste in vertrauenswürdigen Netzen
-   * - :ref:`security:accept-legacy-auth-cookie <portal-config-security>`
-     - portal.config
-     - Kompatibilitäts-Opt-out
-     - Hoch
-     - ``false``
-     - ``false``; ``true`` nur kurzfristig während eines Updates
    * - :ref:`security:allowed-redirect-hosts <portal-config-security>`
      - portal.config
      - Feinjustierung

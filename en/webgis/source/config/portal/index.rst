@@ -126,10 +126,10 @@ Section ``Security``
 
           This value should only be set to ``true`` in local or offline environments, for example for test purposes. Even for intranet applications, encrypted SSL connections are recommended today.
 
-   * - ``accept-legacy-auth-cookie``
-     - Default: ``false``. The login cookie of the portal uses a new format and contains an expiry date. Cookies in the old format written by older versions are no longer accepted; users have to sign in once again after the update. With ``true``, old cookies are still read for a transition period (the expiry date is checked as well). This should only be used for a short transition period. See :ref:`annex-security-sessions`.
+   * - ``auth-cookie-generation``
+     - Default: empty. Any text that is written into every login cookie of the portal. If the value is changed (e.g. ``2``), all existing logins become invalid and all users have to sign in again (e.g. after a security incident). With several portal instances, the value must be the same everywhere. See :ref:`annex-security-sessions`.
 
-       .. versionadded:: 8.26.4601
+       .. versionadded:: 8.26.5001
    * - ``cookie-secure``
      - ``auto`` (default): The login cookie of the portal gets the *Secure* flag only for HTTPS requests; installations over ``http://localhost`` or without TLS keep working. ``always``: always (use only with HTTPS), ``never``: never. The cookie is always set with *HttpOnly* and *SameSite=Lax*. Behind a TLS-terminating reverse proxy the ``X-Forwarded-*`` headers must be forwarded correctly so that ``auto`` detects HTTPS.
 
@@ -198,6 +198,8 @@ The possible options are then provided in **selection lists**.
      - Defines the **login format** in the LDAP directory.
        Example: ``domain\{0}``
 
+.. _portal-config-cache:
+
 Section ``Cache database``
 ==========================
 
@@ -219,6 +221,11 @@ The values must match those in ``api.config``:
 
        - ``db``: for a database
        - ``fs``: for the file system
+
+       The logins (sessions) of the portal are stored in the cache as well. Without ``cache-provider``, signing in to the portal is not possible (warning in the log file at startup).
+
+       .. versionchanged:: 8.26.5001
+          Portal sessions are stored in the cache.
    * - ``cache-connectionstring``
      - Connection string for the database or path in the file system.
 

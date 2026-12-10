@@ -158,11 +158,26 @@ the password or the two-factor authentication invalidates other sessions
   ``0`` = unlimited, not recommended).
 - ``session-idle-timeout-minutes``: logout after inactivity (default ``0`` = off). On the internet, e.g. 30 to 60 minutes.
 
-The login cookie of the **portal** (``webgis5core-portal-auth2``) uses a new format
-and contains an expiry date that is checked on every request. Invalid or expired cookies are discarded and deleted.
-Cookies in the old format are no longer accepted; users have to sign in once again after
-the update. As a transition, ``security:accept-legacy-auth-cookie`` in ``portal.config`` can be set to ``true``
-(:ref:`details <portal-config-security>`). With several portal instances (cluster), all instances should be updated at the same time.
+The login cookie of the **portal** (``webgis5core-portal-auth2``) is encrypted and only contains a reference to a
+**server-side session**. User, roles and expiry date are stored in the cache of the portal (``cache-provider``,
+:ref:`details <portal-config-cache>`) and are checked on every request:
+
+- On **logout**, the session is deleted on the server. A copied cookie is invalid afterwards.
+- Every login creates a new session; the previous session of the browser is deleted.
+- If the cache is not reachable, the user is treated as not signed in.
+- With ``security:auth-cookie-generation`` in ``portal.config``, all logins can be invalidated at once
+  (:ref:`details <portal-config-security>`).
+- With several portal instances, all instances must use the same ``cache-provider``. With ``cache-aside-provider`` = ``inapp``,
+  a logged-out session may still be valid on the other instances for up to ``cache-aside-connectionstring`` seconds. In this
+  case, ``redis`` is recommended as cache aside.
+- The cache providers ``db`` and ``fs`` do not delete expired entries (``fs`` only at startup). Expired sessions are discarded
+  on the next request, but stay in the cache until then.
+
+Cookies of older versions are no longer accepted; users have to sign in once again after the update. With several
+portal instances (cluster), all instances should be updated at the same time.
+
+.. versionchanged:: 8.26.5001
+   Server-side sessions for the login cookie of the portal; ``security:accept-legacy-auth-cookie`` is removed.
 
 The login cookies of the **API** and the **CMS** are encrypted with an authenticated algorithm (AES-GCM) and cannot be
 tampered with. Cookies in the old format are not accepted (there is no transition setting); users have to sign in once again
@@ -645,12 +660,6 @@ recommendations apply to standard installations. Where not stated otherwise, the
      - High
      - ``false``; install the internal CA in the certificate store of the server
      - ``false``; ``true`` only for legacy services in trusted networks
-   * - :ref:`security:accept-legacy-auth-cookie <portal-config-security>`
-     - portal.config
-     - Compatibility opt-out
-     - High
-     - ``false``
-     - ``false``; ``true`` only briefly during an update
    * - :ref:`security:allowed-redirect-hosts <portal-config-security>`
      - portal.config
      - Fine-tuning
