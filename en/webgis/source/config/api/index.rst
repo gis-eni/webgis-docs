@@ -138,6 +138,8 @@ Section ``Subscriber Registration``
        This option is useful for closed instances that are managed exclusively by an administrator. This prevents malicious access to the configuration.
 
        Example: An **intranet instance** could be used for configuration, while the **internet instance** is locked for access. Both instances can share the **storage**, or it can be copied between them.
+
+       Since version 8.26.5001: With ``false``, the login with ClientId/ClientSecret (``/rest/login``) and the self-registration are blocked as well, and the login cookie of the API is not used (:ref:`Details <annex-security-cookies-required>`).
    * - ``subscriber-login-allowed-redirect-hosts``
      - Optional, comma-separated list of hosts (``host`` or ``host:port``) that a subscriber login may redirect to (e.g. if the portal is reachable under a different host name than ``portal-url``).
 
@@ -149,6 +151,8 @@ Section ``Subscriber Registration``
 
        - During the **initial installation**, this value should be set to ``true`` so that at least one administrator subscriber can be created.
        - Afterwards, the value can be set to ``false``. It is then recommended to provide a separate **intranet or test instance** of the API, to which only the administrator has access and through which new subscribers can be created as needed. This instance must access the same **database**.
+
+       Since version 8.26.5001, the value only takes effect if ``allow-subscriber-login`` = ``true`` as well.
    * - ``subscription-tools``
      - Determines which functions a subscriber is allowed to create in the **Portal**.
 

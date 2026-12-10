@@ -183,6 +183,26 @@ Die Anmelde-Cookies von **API** und **CMS** werden mit einem authentifizierten V
 manipuliert werden. Cookies im alten Format werden nicht akzeptiert (es gibt keine Übergangseinstellung), Benutzer müssen sich nach dem
 Update einmal neu anmelden. Bei mehreren API- oder CMS-Instanzen (Cluster) sollten alle Instanzen gleichzeitig aktualisiert werden.
 
+.. _annex-security-cookies-required:
+
+Die Anmelde-Cookies von Portal und API werden nur verwendet, wenn eine konfigurierte Anmeldemethode sie benötigt. Andernfalls
+werden mitgeschickte Cookies ignoriert und gelöscht, und es werden keine neuen gesetzt. Beim Start wird protokolliert, ob das
+Cookie aktiv ist (``Portal auth cookie enabled/disabled``, ``Api auth cookie enabled/disabled``).
+
+- **Portal:** Das Cookie wird benötigt bei ``windows`` in ``security_allowed_methods``, bei ``allow-subscriber-login`` = ``true``
+  oder bei OpenID Connect mit ``"extended-roles-from": "windows"``. Anonymer Zugriff, Header-basierte Anmeldung (z. B. PVP)
+  sowie OpenID Connect und Azure AD (eigenes Cookie) kommen ohne dieses Cookie aus.
+- **API:** Das Cookie wird nur bei ``allow-subscriber-login`` = ``true`` benötigt.
+- Ist ``allow-subscriber-login`` = ``false``, sind auch die Anmeldung als Administrator im Portal (``/auth/loginAsAdmin``),
+  die Anmeldung mit ClientId/ClientSecret (``/rest/login``) und die Selbstregistrierung (``allow-register-new-subscribers``)
+  gesperrt.
+- **Custom-Plugins** (eigene Anmeldemethoden), die sich auf das Anmelde-Cookie verlassen, müssen das melden
+  (``PortalAuthCookieRequired`` bzw. ``ApiAuthCookieRequired`` = ``true``). Sonst wird das Cookie nicht gesetzt und einmalig
+  eine Warnung protokolliert.
+
+.. versionchanged:: 8.26.5001
+   Anmelde-Cookies werden nur verwendet, wenn eine Anmeldemethode sie benötigt.
+
 .. _annex-security-redirects:
 
 Weiterleitungen nach der Anmeldung

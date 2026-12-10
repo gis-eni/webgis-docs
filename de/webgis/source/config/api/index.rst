@@ -138,6 +138,8 @@ Abschnitt ``Subscriber Registration``
        Diese Option ist für geschlossene Instanzen sinnvoll, die ausschließlich von einem Administrator verwaltet werden. Dadurch wird böswilliger Zugriff auf die Konfiguration verhindert.
 
        Beispiel: Eine **Intranet-Instanz** könnte zur Konfiguration genutzt werden, während die **Internet-Instanz** für den Zugriff gesperrt ist. Beide Instanzen können sich den **Storage** teilen oder dieser kann zwischen ihnen kopiert werden.
+
+       Ab Version 8.26.5001: Bei ``false`` sind auch die Anmeldung mit ClientId/ClientSecret (``/rest/login``) und die Selbstregistrierung gesperrt, das Anmelde-Cookie der API wird nicht verwendet (:ref:`Details <annex-security-cookies-required>`).
    * - ``subscriber-login-allowed-redirect-hosts``
      - Optionale, kommagetrennte Liste von Hosts (``host`` oder ``host:port``), auf die nach einem Subscriber-Login weitergeleitet werden darf (z. B. wenn das Portal über einen anderen Hostnamen als ``portal-url`` erreichbar ist).
 
@@ -149,6 +151,8 @@ Abschnitt ``Subscriber Registration``
 
        - Bei der **Erstinstallation** sollte dieser Wert auf ``true`` gesetzt werden, damit mindestens ein Administrator-Subscriber erstellt werden kann.  
        - Anschließend kann der Wert auf ``false`` gesetzt werden. Es empfiehlt sich dann, eine separate **Intranet- oder Testinstanz** der API bereitzustellen, auf die nur der Administrator Zugriff hat und über die bei Bedarf neue Subscriber angelegt werden können. Diese Instanz muss auf die gleiche **Datenbank** zugreifen.
+
+       Ab Version 8.26.5001 wirkt der Wert nur, wenn auch ``allow-subscriber-login`` = ``true`` ist.
    * - ``subscription-tools``
      - Bestimmt, welche Funktionen ein Subscriber im **Portal** erstellen darf.
 
