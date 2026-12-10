@@ -144,6 +144,15 @@ Abschnitt ``Security``
      - ``internet`` oder ``intranet``. Gibt an, wie das Portal betrieben wird. Der :ref:`Security-Bericht <annex-security-report>` der API zeigt für das Portal dann nur die Bewertung für dieses Profil. Ohne Eintrag werden beide Bewertungen angezeigt.
 
        .. versionadded:: 8.26.4901
+   * - ``hmac-key-lifetime-minutes``
+     - .. _portal-config-hmac-key-lifetime:
+
+       Lebensdauer (Minuten) der HMAC-Schlüssel, die das Portal für angemeldete Benutzer erzeugt. ``0`` (Standard) = Standard des Caches (7 Tage).
+       Für anonyme Benutzer bleibt der Schlüssel unbegrenzt gültig. Die übrigen HMAC-Einstellungen (Mindestversion, Zeitfenster) werden in der
+       ``api.config`` festgelegt, siehe :ref:`api-config-security-hmac`.
+
+       .. versionadded:: 8.26.4904
+
 Zusätzlich können hier optionale Anmeldeinformationen für gesicherte Endpunkte definiert werden, 
 z. B. für das Löschen des (User) Caches. Diese Endpunkte sollten mit einem Passwort geschützt werden, um unbefugten Zugriff zu verhindern. 
 Die folgenden Schlüssel ermöglichen die Konfiguration dieser Anmeldeinformationen:

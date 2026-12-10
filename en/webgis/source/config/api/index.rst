@@ -1381,6 +1381,45 @@ Administrators can reset the two-factor authentication of a subscriber.
   * The MFA secrets are encrypted with the crypto key of the API. If this key changes, the two-factor authentication of the subscribers must be reset.
   * After updating to this version, all subscribers have to log in again once.
 
+.. _api-config-security-hmac:
+
+HMAC authentication
+~~~~~~~~~~~~~~~~~~~
+
+.. versionadded:: 8.26.4904
+
+The viewer and API clients sign requests to the API with an HMAC key. The validation of these requests can be adjusted in the
+*section* ``security``. All keys are optional; the values in the example are the defaults:
+
+.. code-block:: xml
+
+  <section name="security">
+      <add key="hmac-key-lifetime-minutes" value="0" />
+      <add key="hmac-min-version" value="1" />
+      <add key="hmac-max-clock-skew-seconds" value="60" />
+  </section>
+
+.. list-table::
+   :widths: 30 70
+   :header-rows: 1
+
+   * - **Attribute**
+     - **Description**
+   * - ``hmac-key-lifetime-minutes``
+     - Lifetime of the HMAC keys the API creates itself for **API clients** (``requesthmac``, client id/secret). ``0`` = cache default (7 days).
+       The keys of users logged in to the portal are created by the portal; their lifetime is set in the ``portal.config``
+       (see :ref:`hmac-key-lifetime-minutes <portal-config-hmac-key-lifetime>`).
+   * - ``hmac-min-version``
+     - Requests signed with an older HMAC key version are rejected. ``1`` = all versions allowed, ``2`` = current version only.
+       Applies to all keys, including those created by the portal.
+   * - ``hmac-max-clock-skew-seconds``
+     - Maximum difference between the timestamp of a request and the server time, **in both directions**. Previously, timestamps in the future
+       were accepted without limit. If client clocks run ahead, the value can be increased. Applies to all keys.
+
+.. note::
+
+  Since this version, the signature is compared in constant time.
+
 .. _api-config-security-custom-services:
 
 Custom services

@@ -148,6 +148,14 @@ Section ``Security``
      - ``internet`` or ``intranet``. States how the portal is operated. The :ref:`security report <annex-security-report>` of the API then only shows the rating for this profile for the portal. Without an entry both ratings are shown.
 
        .. versionadded:: 8.26.4901
+   * - ``hmac-key-lifetime-minutes``
+     - .. _portal-config-hmac-key-lifetime:
+
+       Lifetime (minutes) of the HMAC keys the portal creates for logged-in users. ``0`` (default) = cache default (7 days).
+       For anonymous users the key remains valid indefinitely. The other HMAC settings (minimum version, time window) are set in the
+       ``api.config``, see :ref:`api-config-security-hmac`.
+
+       .. versionadded:: 8.26.4904
 
 In addition, optional credentials for secured endpoints can be defined here, for example for clearing the (user) cache.
 These endpoints should be protected with a password to prevent unauthorized access.

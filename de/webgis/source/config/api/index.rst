@@ -1394,6 +1394,45 @@ Administratoren können die Zwei-Faktor-Authentifizierung eines Subscribers zur�
   * Die MFA-Schlüssel werden mit dem Crypto-Key der API verschlüsselt. Wird dieser geändert, muss die Zwei-Faktor-Authentifizierung der Subscriber zurückgesetzt werden.
   * Nach dem Update auf diese Version müssen sich alle Subscriber einmal neu anmelden.
 
+.. _api-config-security-hmac:
+
+HMAC-Authentifizierung
+~~~~~~~~~~~~~~~~~~~~~~
+
+.. versionadded:: 8.26.4904
+
+Viewer und API-Clients signieren Aufrufe an die API mit einem HMAC-Schlüssel. Die Prüfung dieser Aufrufe kann in der
+*Section* ``security`` angepasst werden. Alle Schlüssel sind optional, die Werte im Beispiel entsprechen den Standardwerten:
+
+.. code-block:: xml
+
+  <section name="security">
+      <add key="hmac-key-lifetime-minutes" value="0" />
+      <add key="hmac-min-version" value="1" />
+      <add key="hmac-max-clock-skew-seconds" value="60" />
+  </section>
+
+.. list-table::
+   :widths: 30 70
+   :header-rows: 1
+
+   * - **Attribut**
+     - **Beschreibung**
+   * - ``hmac-key-lifetime-minutes``
+     - Lebensdauer der HMAC-Schlüssel, die die API selbst für **API-Clients** (``requesthmac``, Client-Id/Secret) erzeugt. ``0`` = Standard des Caches (7 Tage).
+       Die Schlüssel der im Portal angemeldeten Benutzer werden vom Portal erzeugt; deren Lebensdauer wird in der ``portal.config`` eingestellt
+       (siehe :ref:`hmac-key-lifetime-minutes <portal-config-hmac-key-lifetime>`).
+   * - ``hmac-min-version``
+     - Aufrufe, die mit einer älteren HMAC-Schlüsselversion signiert sind, werden abgelehnt. ``1`` = alle Versionen erlaubt, ``2`` = nur die aktuelle Version.
+       Gilt für alle Schlüssel, auch für die vom Portal erzeugten.
+   * - ``hmac-max-clock-skew-seconds``
+     - Maximale Abweichung des Zeitstempels eines Aufrufs von der Serverzeit, **in beide Richtungen**. Bisher wurden Zeitstempel in der Zukunft
+       unbegrenzt akzeptiert. Gehen die Uhren von Clients vor, kann der Wert erhöht werden. Gilt für alle Schlüssel.
+
+.. note::
+
+  Der Vergleich der Signatur erfolgt ab dieser Version zeitkonstant.
+
 .. _api-config-security-custom-services:
 
 Benutzerdefinierte Dienste
