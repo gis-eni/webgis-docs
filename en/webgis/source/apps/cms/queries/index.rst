@@ -163,6 +163,22 @@ If you use the *MapServer* for the query (ConnectionString = ``#``), only the ``
 
 The names of the search terms can be entered as placeholders (e.g. ``{{kg}}``, don't forget wildcards).
 
+.. _cms-queries-lookup-security:
+
+.. warning::
+    Direct database queries (*ConnectionString* to a database) for lookup lists are considered **legacy**.
+    It is recommended to query the values directly via the *MapServer* (ConnectionString ``#``, distinct query)
+    or to use **DataLinq** as the source and work with parameters there.
+
+    If database queries are still used, placeholders must **always be enclosed in single quotes**
+    (e.g. ``KG='{{kg}}'``, not ``KG={{kg}}``). Without quotes, user input can alter the condition
+    (SQL injection).
+
+    .. versionchanged:: 8.26.4903
+        Input for placeholders may only contain letters, digits, spaces and the characters ``_ . , % / # -``,
+        the character sequence ``--`` is not allowed. Additional characters can be allowed per search field
+        via the *SqlInjectionWhiteList*.
+
 For our example, the *SqlStatements* could look as follows:
 
 **KG**
