@@ -298,6 +298,8 @@ Section ``Advanced Security``
      - Description
    * - ``allow-subscriber-login``
      - Controls whether subscribers can log in to this instance. A detailed description of this key is available in ``api.config`` under the ``Subscriber Registration`` section.
+
+       Since version 8.26.5001: With ``false``, the administrator login (``/auth/loginAsAdmin``) is blocked as well. The login cookie of the portal is only used if an authentication method needs it (:ref:`Details <annex-security-cookies-required>`).
    * - ``query-custom-map-layout``
      - Allows the use of custom layouts in the map viewer depending on screen size. This key defines whether custom layouts are allowed (``true``) or prohibited (``false``).
    * - ``add-cors-origins-for-hmac``

@@ -293,6 +293,8 @@ Abschnitt ``Advanced Security``
      - Beschreibung
    * - ``allow-subscriber-login``
      - Steuert, ob sich Subscriber an dieser Instanz anmelden können. Eine detaillierte Beschreibung dieses Schlüssels befindet sich in der ``api.config`` unter dem Abschnitt ``Subscriber Registration``.
+
+       Ab Version 8.26.5001: Bei ``false`` ist auch die Anmeldung als Administrator (``/auth/loginAsAdmin``) gesperrt. Das Anmelde-Cookie des Portals wird nur verwendet, wenn eine Anmeldemethode es benötigt (:ref:`Details <annex-security-cookies-required>`).
    * - ``query-custom-map-layout``
      - Ermöglicht die Verwendung benutzerdefinierter Layouts im Kartenviewer, abhängig von der Bildschirmgröße. Mit diesem Schlüssel kann festgelegt werden, ob benutzerdefinierte Layouts zugelassen (``true``) oder untersagt (``false``) werden.
    * - ``add-cors-origins-for-hmac``

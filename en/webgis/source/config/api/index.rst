@@ -148,6 +148,8 @@ Section ``Subscriber Registration``
        This option is useful for closed instances that are managed exclusively by an administrator. This prevents malicious access to the configuration.
 
        Example: An **intranet instance** could be used for configuration, while the **internet instance** is locked for access. Both instances can share the **storage**, or it can be copied between them.
+
+       Since version 8.26.5001: With ``false``, the login with ClientId/ClientSecret (``/rest/login``) and the self-registration are blocked as well, and the login cookie of the API is not used (:ref:`Details <annex-security-cookies-required>`).
    * - ``subscriber-login-allowed-redirect-hosts``
      - Optional, comma-separated list of hosts (``host`` or ``host:port``) that a subscriber login may redirect to (e.g. if the portal is reachable under a different host name than ``portal-url``).
 
@@ -159,6 +161,8 @@ Section ``Subscriber Registration``
 
        - During the **initial installation**, this value should be set to ``true`` so that at least one administrator subscriber can be created.
        - Afterwards, the value can be set to ``false``. It is then recommended to provide a separate **intranet or test instance** of the API, to which only the administrator has access and through which new subscribers can be created as needed. This instance must access the same **database**.
+
+       Since version 8.26.5001, the value only takes effect if ``allow-subscriber-login`` = ``true`` as well.
    * - ``subscription-tools``
      - Determines which functions a subscriber is allowed to create in the **Portal**.
 
@@ -220,6 +224,8 @@ Section ``Marker``
 * ``default-text-download-encoding``
   If, for example, users download CSV files, the encoding must be set so that all special characters contained are correctly encoded. The name of the *encoding* can be set here. The default value is ``iso-8859-1`` and should cover all German special characters. Which values are possible can be seen by calling the ``/admin/info`` page for the API. It also shows which *encoding* is currently in use.
 
+.. _api-config-logging:
+
 Section ``Logging``
 ---------------------
 
@@ -242,7 +248,7 @@ Section ``Logging``
   <add key="Log_Performance_Columns" value="SESSIONID;MAPREQUESTID;CLIENTIP;DATE;TIME;MAPNAME;USERNAME;X;Y;SCALE" />
   <add key="logging-log-exceptions" value="true" />
 
-  <!-- optional: how usernames are recorded in the performance/exception logs: "plaintext" (default), "hash", "none" -->
+  <!-- optional: how usernames are recorded in the performance/exception logs: "plaintext" (default), "hash", "none", "domain", "masked", "domainhash", "partial", "prefix" -->
   <add key="logging-username-mode" value="plaintext" />
 
   <!-- only needed for the DB-backed types below -->
@@ -308,6 +314,23 @@ reported to **all** of them (and exceptions likewise). ``logging-log-performance
          their actual username.
        - ``none`` - the field is always left empty; no username is recorded at all.
 
+       Since version 8.26.5001 additionally (a WebGIS prefix such as ``nt-user::``/
+       ``subscriber::`` is always kept; the domain is the part before the ``\`` for
+       ``DOMAIN\user``, otherwise the part after the last ``@`` - trimmed and lowercased):
+
+       - ``domain`` - only the domain (``user123@example.com`` → ``example.com``,
+         ``nt-user::DOM\max`` → ``nt-user::dom``); without a domain only the prefix or empty.
+       - ``masked`` - the user part is replaced by ``*`` (``*@example.com``,
+         ``nt-user::dom\*``; without a domain ``*``).
+       - ``domainhash`` - like ``masked``, but instead of ``*`` the ``hash`` of the whole
+         username is stored (``<hash>@example.com``). This distinguishes users per domain; the
+         hash is identical to the one from ``hash``.
+       - ``partial`` - like ``masked``, but the first two characters stay visible
+         (``us***@example.com``; at most two characters result in ``***``).
+       - ``prefix`` - only the WebGIS prefix (e.g. ``nt-user::``, ``subscriber::``); without a
+         prefix the field stays empty.
+
+.. _api-config-logging-db:
 Database backends (``sqlserver``/``postgres``/``sqlite``/``oracle``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -329,6 +352,14 @@ Database backends (``sqlserver``/``postgres``/``sqlite``/``oracle``)
 
 Notes:
 
+- The database backends write **performance** (``webgis_performance``) and **exception**
+  entries (``webgis_exceptions``) only. Usage, OGC, DataLinq and warnings logging are not
+  supported by them (use ``files``/``microsoft`` for those).
+- The database user from the connection string needs ``INSERT`` permissions. For the tables to
+  be created or extended with missing columns automatically, it additionally needs
+  ``CREATE TABLE``/``ALTER TABLE`` (on Oracle also ``CREATE SEQUENCE``/``CREATE TRIGGER``). If
+  the tables already exist with all columns (e.g. created once by a privileged user),
+  ``INSERT`` is sufficient.
 - WebGIS internally prefixes each connection string (``mssql:``/``postgres:``/``sqlite:``/
   ``oracle:``) before handing it to ``E.Standard.DbConnector``, which dispatches to the matching
   ADO.NET provider.

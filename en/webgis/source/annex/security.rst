@@ -183,6 +183,25 @@ The login cookies of the **API** and the **CMS** are encrypted with an authentic
 tampered with. Cookies in the old format are not accepted (there is no transition setting); users have to sign in once again
 after the update. With several API or CMS instances (cluster), all instances should be updated at the same time.
 
+.. _annex-security-cookies-required:
+
+The login cookies of the portal and the API are only used if a configured authentication method needs them. Otherwise,
+cookies sent along are ignored and deleted, and no new ones are set. At startup, the log shows whether the cookie is
+active (``Portal auth cookie enabled/disabled``, ``Api auth cookie enabled/disabled``).
+
+- **Portal:** The cookie is needed with ``windows`` in ``security_allowed_methods``, with ``allow-subscriber-login`` = ``true``
+  or with OpenID Connect and ``"extended-roles-from": "windows"``. Anonymous access, header-based authentication (e.g. PVP)
+  as well as OpenID Connect and Azure AD (own cookie) work without this cookie.
+- **API:** The cookie is only needed with ``allow-subscriber-login`` = ``true``.
+- If ``allow-subscriber-login`` = ``false``, the administrator login in the portal (``/auth/loginAsAdmin``), the login with
+  ClientId/ClientSecret (``/rest/login``) and the self-registration (``allow-register-new-subscribers``) are blocked as well.
+- **Custom plugins** (own authentication methods) that rely on the login cookie have to declare this
+  (``PortalAuthCookieRequired`` or ``ApiAuthCookieRequired`` = ``true``). Otherwise, the cookie is not set and a warning is
+  logged once.
+
+.. versionchanged:: 8.26.5001
+   Login cookies are only used if an authentication method needs them.
+
 .. _annex-security-redirects:
 
 Redirects after login
