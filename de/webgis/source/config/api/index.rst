@@ -214,6 +214,8 @@ Abschnitt ``Marker``
 * ``default-text-download-encoding``
   Werden vom Anwender beispielsweise CSV Dateien heruntergeladen, muss das Encoding so eingestellt werden, dass alle enthaltenen Sonderzeichen richtig codiert werden. Der Name des *Encodings* kann hier eingestellt werden. Der Default Wert ist ``iso-8859-1`` und sollte alle deutschen Sonderzeichen berücksichtigen. Welche Werte möglich sind, ist ersichtlich, wenn man ``/admin/info`` Seite für die API aufruft. Dort wird auch angezeigt, welches *Encoding* aktuell verwendet wird.
 
+.. _api-config-logging:
+
 Abschnitt ``Logging``
 ---------------------
 
@@ -236,7 +238,7 @@ Abschnitt ``Logging``
   <add key="Log_Performance_Columns" value="SESSIONID;MAPREQUESTID;CLIENTIP;DATE;TIME;MAPNAME;USERNAME;X;Y;SCALE" />
   <add key="logging-log-exceptions" value="true" />
 
-  <!-- optional: wie Benutzernamen in den Performance-/Exception-Logs gespeichert werden: "plaintext" (default), "hash", "none" -->
+  <!-- optional: wie Benutzernamen in den Performance-/Exception-Logs gespeichert werden: "plaintext" (default), "hash", "none", "domain", "masked", "domainhash", "partial", "prefix" -->
   <add key="logging-username-mode" value="plaintext" />
 
   <!-- nur für die Datenbank-basierten Typen unten erforderlich -->
@@ -304,6 +306,23 @@ Backend).
          speichern.
        - ``none`` - das Feld bleibt immer leer, es wird kein Benutzername protokolliert.
 
+       Ab Version 8.26.5001 zusätzlich (ein WebGIS-Präfix wie ``nt-user::``/``subscriber::``
+       bleibt dabei immer erhalten; als Domain gilt bei ``DOMAIN\user`` der Teil vor dem ``\``,
+       sonst der Teil nach dem letzten ``@`` - getrimmt und kleingeschrieben):
+
+       - ``domain`` - nur die Domain (``user123@example.com`` → ``example.com``,
+         ``nt-user::DOM\max`` → ``nt-user::dom``); ohne Domain nur das Präfix bzw. leer.
+       - ``masked`` - der Benutzerteil wird durch ``*`` ersetzt (``*@example.com``,
+         ``nt-user::dom\*``; ohne Domain ``*``).
+       - ``domainhash`` - wie ``masked``, aber statt ``*`` steht der ``hash`` des gesamten
+         Benutzernamens (``<hash>@example.com``). So lassen sich Benutzer pro Domain
+         unterscheiden, der Hash ist identisch mit dem aus ``hash``.
+       - ``partial`` - wie ``masked``, aber die ersten zwei Zeichen bleiben sichtbar
+         (``us***@example.com``; bei maximal zwei Zeichen nur ``***``).
+       - ``prefix`` - nur das WebGIS-Präfix (z. B. ``nt-user::``, ``subscriber::``); ohne Präfix
+         bleibt das Feld leer.
+
+.. _api-config-logging-db:
 Datenbank-Backends (``sqlserver``/``postgres``/``sqlite``/``oracle``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -327,6 +346,14 @@ Datenbank-Backends (``sqlserver``/``postgres``/``sqlite``/``oracle``)
 
 Zu beachten:
 
+- Die Datenbank-Backends schreiben ausschließlich **Performance**- (``webgis_performance``) und
+  **Exception**-Einträge (``webgis_exceptions``). Usage-, OGC-, DataLinq- und Warnungs-Logging
+  wird von ihnen nicht unterstützt (dafür ``files``/``microsoft`` verwenden).
+- Der Datenbankbenutzer aus dem Connection-String benötigt ``INSERT``-Rechte. Damit die Tabellen
+  automatisch angelegt bzw. um fehlende Spalten ergänzt werden können, zusätzlich
+  ``CREATE TABLE``/``ALTER TABLE`` (bei Oracle auch ``CREATE SEQUENCE``/``CREATE TRIGGER``).
+  Existieren die Tabellen bereits mit allen Spalten (z. B. einmalig von einem berechtigten
+  Benutzer angelegt), reicht ``INSERT``.
 - WebGIS stellt jedem Connection-String intern selbst ein Präfix (``mssql:``/``postgres:``/
   ``sqlite:``/``oracle:``) voran, bevor er an ``E.Standard.DbConnector`` übergeben wird, der ihn
   an den passenden ADO.NET-Provider weiterreicht.
