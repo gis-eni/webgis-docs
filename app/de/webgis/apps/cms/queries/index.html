@@ -308,6 +308,20 @@ In diesem Fall gibt man als <em>ConnectionString</em> einfach das Kürzel <code 
 Abfrage mit <em>ConnectionString</em> ist das in der Regel ein komplettes <code class="docutils literal notranslate"><span class="pre">SELECT</span> <span class="pre">FROM</span> <span class="pre">WHERE</span></code>-Statement.
 Verwendet man den <em>MapServer</em> zur Abfrage (ConnectionString = <code class="docutils literal notranslate"><span class="pre">#</span></code>), gibt man hier nur die <code class="docutils literal notranslate"><span class="pre">WHERE</span></code>-Klausel an (ohne WHERE).</p>
 <p>Als Platzhalter können die Namen der Suchbegriffe eingegeben werden (z.B. <code class="docutils literal notranslate"><span class="pre">{{kg}}</span></code>, Wildcards nicht vergessen).</p>
+<div class="admonition warning" id="cms-queries-lookup-security">
+<p class="admonition-title">Warnung</p>
+<p>Direkte Datenbank-Abfragen (<em>ConnectionString</em> zu einer Datenbank) für Auswahllisten gelten als <strong>Legacy</strong>.
+Empfohlen wird, die Werte direkt über den <em>MapServer</em> abzufragen (ConnectionString <code class="docutils literal notranslate"><span class="pre">#</span></code>, Distinct-Abfrage)
+oder <strong>DataLinq</strong> als Quelle zu verwenden und dort mit Parametern zu arbeiten.</p>
+<p>Werden Datenbank-Abfragen weiterhin verwendet, müssen Platzhalter <strong>immer in Hochkommas</strong> stehen
+(z.B. <code class="docutils literal notranslate"><span class="pre">KG='{{kg}}'</span></code>, nicht <code class="docutils literal notranslate"><span class="pre">KG={{kg}}</span></code>). Ohne Hochkommas können Benutzereingaben die Bedingung
+verändern (SQL-Injection).</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Geändert in Version 8.26.4903: </span>Eingaben für Platzhalter dürfen nur noch Buchstaben, Ziffern, Leerzeichen und die Zeichen <code class="docutils literal notranslate"><span class="pre">_</span> <span class="pre">.</span> <span class="pre">,</span> <span class="pre">%</span> <span class="pre">/</span> <span class="pre">#</span> <span class="pre">-</span></code>
+enthalten, die Zeichenfolge <code class="docutils literal notranslate"><span class="pre">--</span></code> ist nicht erlaubt. Zusätzliche Zeichen können pro Suchfeld über
+die <em>SqlInjectionWhiteList</em> freigegeben werden.</p>
+</div>
+</div>
 <p>Für unser Beispiel könnten die <em>SqlStatements</em> wie folgt aussehen:</p>
 <p><strong>KG</strong></p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">KG</span> <span class="n">like</span> <span class="s1">'{{kg}}%'</span>

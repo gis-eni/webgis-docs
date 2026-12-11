@@ -391,6 +391,30 @@ The SQL Server/PostgreSQL sink can keep running in parallel if it is already con
 for long-term retention/compliance) - Seq is simply an additional, independent consumer of the
 same telemetry.
 
+.. _annex-logging-db:
+
+GeoService performance/exception logging into a database
+--------------------------------------------------------
+
+Independently of application logging, the GeoService performance/exception logging can write
+directly into a relational database. To do so, set ``logging-type`` in ``api.config`` to one (or
+several, comma-separated) of ``sqlserver``, ``postgres``, ``sqlite`` or ``oracle`` and set the
+matching connection string:
+
+.. code-block:: xml
+
+  <add key="logging-type" value="files,sqlserver" />
+  <add key="logging-log-performance" value="true" />
+  <add key="logging-log-exceptions" value="true" />
+
+  <add key="logging-sqlserver-connectionstring" value="Server=sql-host;Database=webgis;User Id=webgis;Password=...;" />
+  <!-- or logging-postgres-connectionstring, logging-sqlite-connectionstring, logging-oracle-connectionstring -->
+
+On first use, the tables ``webgis_performance`` and ``webgis_exceptions`` are created
+automatically (missing columns are added automatically later on). If the connection string is
+missing, the type is skipped. For details (connection string formats, columns, required
+permissions, buffering, ``logging-username-mode``) see :ref:`api-config-logging-db`.
+
 Notes
 -----
 

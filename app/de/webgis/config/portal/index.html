@@ -291,10 +291,10 @@
 </div>
 </td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">accept-legacy-auth-cookie</span></code></p></td>
-<td><p>Standard: <code class="docutils literal notranslate"><span class="pre">false</span></code>. Das Anmelde-Cookie des Portals verwendet ein neues Format und enthält ein Ablaufdatum. Cookies im alten Format, die von älteren Versionen geschrieben wurden, werden nicht mehr akzeptiert; Benutzer müssen sich nach dem Update einmal neu anmelden. Mit <code class="docutils literal notranslate"><span class="pre">true</span></code> werden alte Cookies übergangsweise noch gelesen (das Ablaufdatum wird auch dabei geprüft). Das sollte nur für eine kurze Übergangszeit verwendet werden. Siehe <a class="reference internal" href="../../annex/security.html#annex-security-sessions"><span class="std std-ref">Sitzungen und Cookies</span></a>.</p>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">auth-cookie-generation</span></code></p></td>
+<td><p>Standard: leer. Beliebiger Text, der in jedes Anmelde-Cookie des Portals geschrieben wird. Wird der Wert geändert (z. B. <code class="docutils literal notranslate"><span class="pre">2</span></code>), werden alle bestehenden Anmeldungen ungültig und alle Benutzer müssen sich neu anmelden (z. B. nach einem Sicherheitsvorfall). Bei mehreren Portal-Instanzen muss der Wert überall gleich sein. Siehe <a class="reference internal" href="../../annex/security.html#annex-security-sessions"><span class="std std-ref">Sitzungen und Cookies</span></a>.</p>
 <div class="versionadded">
-<p><span class="versionmodified added">Added in version 8.26.4601.</span></p>
+<p><span class="versionmodified added">Added in version 8.26.5001.</span></p>
 </div>
 </td>
 </tr>
@@ -313,10 +313,26 @@
 </div>
 </td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">instance-profile</span></code></p></td>
+<tr class="row-odd"><td><p><cite>encode-app-template-query-parameters</cite></p></td>
+<td><p>Standard: <cite>true</cite>. Werte, die einer Portal-App über <cite>?parameters=key=value|…</cite> übergeben werden, werden für JavaScript-Strings codiert. Platzhalter, die im Template außerhalb eines Strings stehen (z. B. <cite>{{title}}</cite>), sowie Werte, die mit <cite>javascript:</cite>, <cite>vbscript:</cite> oder <cite>data:</cite> beginnen, werden dabei nicht ersetzt. Mit <cite>false</cite> werden die Werte wie bisher unverändert eingesetzt (unsicher, Cross-Site-Scripting). In der App gespeicherte Parameter sind nicht betroffen.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 8.26.4904.</span></p>
+</div>
+</td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">instance-profile</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">internet</span></code> oder <code class="docutils literal notranslate"><span class="pre">intranet</span></code>. Gibt an, wie das Portal betrieben wird. Der <a class="reference internal" href="../../annex/security.html#annex-security-report"><span class="std std-ref">Security-Bericht</span></a> der API zeigt für das Portal dann nur die Bewertung für dieses Profil. Ohne Eintrag werden beide Bewertungen angezeigt.</p>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 8.26.4901.</span></p>
+</div>
+</td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hmac-key-lifetime-minutes</span></code></p></td>
+<td><p id="portal-config-hmac-key-lifetime">Lebensdauer (Minuten) der HMAC-Schlüssel, die das Portal für angemeldete Benutzer erzeugt. <code class="docutils literal notranslate"><span class="pre">0</span></code> (Standard) = Standard des Caches (7 Tage).
+Für anonyme Benutzer bleibt der Schlüssel unbegrenzt gültig. Die übrigen HMAC-Einstellungen (Mindestversion, Zeitfenster) werden in der
+<code class="docutils literal notranslate"><span class="pre">api.config</span></code> festgelegt, siehe <a class="reference internal" href="../api/index.html#api-config-security-hmac"><span class="std std-ref">HMAC-Authentifizierung</span></a>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 8.26.4904.</span></p>
 </div>
 </td>
 </tr>
@@ -368,7 +384,7 @@ Beispiel: <code class="docutils literal notranslate"><span class="pre">Domäne\{
 </table>
 </section>
 <section id="abschnitt-cache-datenbank">
-<h2>Abschnitt <code class="docutils literal notranslate"><span class="pre">Cache</span> <span class="pre">Datenbank</span></code><a class="headerlink" href="#abschnitt-cache-datenbank" title="Link to this heading">¶</a></h2>
+<span id="portal-config-cache"></span><h2>Abschnitt <code class="docutils literal notranslate"><span class="pre">Cache</span> <span class="pre">Datenbank</span></code><a class="headerlink" href="#abschnitt-cache-datenbank" title="Link to this heading">¶</a></h2>
 <p>Diese Datenbank speichert die <strong>Sessions</strong>. Sie muss die Tabelle <code class="docutils literal notranslate"><span class="pre">webgis_cache</span></code> enthalten (siehe oben). Wird zusätzlich die <strong>Portal-Anwendung</strong> genutzt, müssen sowohl die <strong>API</strong> als auch das <strong>Portal</strong> denselben Session-Cache verwenden.</p>
 <p>Die Werte müssen mit denen in der <code class="docutils literal notranslate"><span class="pre">api.config</span></code> übereinstimmen:</p>
 <table class="docutils align-default">
@@ -389,6 +405,10 @@ Beispiel: <code class="docutils literal notranslate"><span class="pre">Domäne\{
 <li><p><code class="docutils literal notranslate"><span class="pre">db</span></code>: für eine Datenbank</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">fs</span></code>: für das Dateisystem</p></li>
 </ul>
+<p>Im Cache werden auch die Anmeldungen (Sitzungen) des Portals gespeichert. Ohne <code class="docutils literal notranslate"><span class="pre">cache-provider</span></code> ist keine Anmeldung am Portal möglich (Warnung im Logfile beim Start).</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Geändert in Version 8.26.5001: </span>Portal-Sitzungen werden im Cache gespeichert.</p>
+</div>
 </td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cache-connectionstring</span></code></p></td>
@@ -487,7 +507,9 @@ Beispiel: <code class="docutils literal notranslate"><span class="pre">Domäne\{
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">allow-subscriber-login</span></code></p></td>
-<td><p>Steuert, ob sich Subscriber an dieser Instanz anmelden können. Eine detaillierte Beschreibung dieses Schlüssels befindet sich in der <code class="docutils literal notranslate"><span class="pre">api.config</span></code> unter dem Abschnitt <code class="docutils literal notranslate"><span class="pre">Subscriber</span> <span class="pre">Registration</span></code>.</p></td>
+<td><p>Steuert, ob sich Subscriber an dieser Instanz anmelden können. Eine detaillierte Beschreibung dieses Schlüssels befindet sich in der <code class="docutils literal notranslate"><span class="pre">api.config</span></code> unter dem Abschnitt <code class="docutils literal notranslate"><span class="pre">Subscriber</span> <span class="pre">Registration</span></code>.</p>
+<p>Ab Version 8.26.5001: Bei <code class="docutils literal notranslate"><span class="pre">false</span></code> ist auch die Anmeldung als Administrator (<code class="docutils literal notranslate"><span class="pre">/auth/loginAsAdmin</span></code>) gesperrt. Das Anmelde-Cookie des Portals wird nur verwendet, wenn eine Anmeldemethode es benötigt (<a class="reference internal" href="../../annex/security.html#annex-security-cookies-required"><span class="std std-ref">Details</span></a>).</p>
+</td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">query-custom-map-layout</span></code></p></td>
 <td><p>Ermöglicht die Verwendung benutzerdefinierter Layouts im Kartenviewer, abhängig von der Bildschirmgröße. Mit diesem Schlüssel kann festgelegt werden, ob benutzerdefinierte Layouts zugelassen (<code class="docutils literal notranslate"><span class="pre">true</span></code>) oder untersagt (<code class="docutils literal notranslate"><span class="pre">false</span></code>) werden.</p></td>

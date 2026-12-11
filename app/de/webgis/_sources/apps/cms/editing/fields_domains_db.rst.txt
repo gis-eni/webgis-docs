@@ -41,6 +41,20 @@ Die Abhängigkeit ergibt sich durch den Platzhalter:
 
 ``WHERE ... = '{{SYSTEM}}'``
 
+.. _cms-editing-domains-db-security:
+
+.. warning::
+    Auswahllisten direkt aus einer Datenbank gelten als **Legacy**. Empfohlen wird eine Auswahlliste über
+    den Dienst oder über **DataLinq** (mit Parametern).
+
+    Platzhalter in der Where-Bedingung müssen **immer in Hochkommas** stehen (``'{{SYSTEM}}'``), sonst
+    können Eingaben die Bedingung verändern (SQL-Injection).
+
+    .. versionchanged:: 8.26.4903
+        Werte für Platzhalter dürfen nur noch Buchstaben, Ziffern, Leerzeichen und die Zeichen ``_ . , % / # -``
+        enthalten, die Zeichenfolge ``--`` ist nicht erlaubt. Gespeicherte Werte mit anderen Zeichen
+        (z.B. Klammern, ``:``, ``;``, ``@``) führen beim Befüllen der abhängigen Liste zu einem Fehler.
+
 ==================
 
 Weitere Platzhalter-Möglichkeiten

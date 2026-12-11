@@ -510,6 +510,25 @@ for long-term retention/compliance) - Seq is simply an additional, independent c
 same telemetry.</p>
 </section>
 </section>
+<section id="geoservice-performance-exception-logging-into-a-database">
+<span id="annex-logging-db"></span><h2>GeoService performance/exception logging into a database<a class="headerlink" href="#geoservice-performance-exception-logging-into-a-database" title="Link to this heading">¶</a></h2>
+<p>Independently of application logging, the GeoService performance/exception logging can write
+directly into a relational database. To do so, set <code class="docutils literal notranslate"><span class="pre">logging-type</span></code> in <code class="docutils literal notranslate"><span class="pre">api.config</span></code> to one (or
+several, comma-separated) of <code class="docutils literal notranslate"><span class="pre">sqlserver</span></code>, <code class="docutils literal notranslate"><span class="pre">postgres</span></code>, <code class="docutils literal notranslate"><span class="pre">sqlite</span></code> or <code class="docutils literal notranslate"><span class="pre">oracle</span></code> and set the
+matching connection string:</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;add</span><span class="w"> </span><span class="na">key=</span><span class="s">"logging-type"</span><span class="w"> </span><span class="na">value=</span><span class="s">"files,sqlserver"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="nt">&lt;add</span><span class="w"> </span><span class="na">key=</span><span class="s">"logging-log-performance"</span><span class="w"> </span><span class="na">value=</span><span class="s">"true"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="nt">&lt;add</span><span class="w"> </span><span class="na">key=</span><span class="s">"logging-log-exceptions"</span><span class="w"> </span><span class="na">value=</span><span class="s">"true"</span><span class="w"> </span><span class="nt">/&gt;</span>
+
+<span class="nt">&lt;add</span><span class="w"> </span><span class="na">key=</span><span class="s">"logging-sqlserver-connectionstring"</span><span class="w"> </span><span class="na">value=</span><span class="s">"Server=sql-host;Database=webgis;User Id=webgis;Password=...;"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="cm">&lt;!-- or logging-postgres-connectionstring, logging-sqlite-connectionstring, logging-oracle-connectionstring --&gt;</span>
+</pre></div>
+</div>
+<p>On first use, the tables <code class="docutils literal notranslate"><span class="pre">webgis_performance</span></code> and <code class="docutils literal notranslate"><span class="pre">webgis_exceptions</span></code> are created
+automatically (missing columns are added automatically later on). If the connection string is
+missing, the type is skipped. For details (connection string formats, columns, required
+permissions, buffering, <code class="docutils literal notranslate"><span class="pre">logging-username-mode</span></code>) see <a class="reference internal" href="../config/api/index.html#api-config-logging-db"><span class="std std-ref">Database backends (sqlserver/postgres/sqlite/oracle)</span></a>.</p>
+</section>
 <section id="notes">
 <h2>Notes<a class="headerlink" href="#notes" title="Link to this heading">¶</a></h2>
 <ul class="simple">
@@ -557,6 +576,7 @@ needed.</p></li>
 <li><a class="reference internal" href="#setting-up-seq">Setting up Seq</a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#geoservice-performance-exception-logging-into-a-database">GeoService performance/exception logging into a database</a></li>
 <li><a class="reference internal" href="#notes">Notes</a></li>
 </ul>
 </li>

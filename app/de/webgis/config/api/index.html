@@ -331,6 +331,7 @@ Für die Speicherung im Dateisystem kann der Connection-String wie folgt angegeb
 <td><p>Gibt an, ob sich Subscriber in dieser Instanz anmelden können (<code class="docutils literal notranslate"><span class="pre">true</span></code> oder <code class="docutils literal notranslate"><span class="pre">false</span></code>).
 Diese Option ist für geschlossene Instanzen sinnvoll, die ausschließlich von einem Administrator verwaltet werden. Dadurch wird böswilliger Zugriff auf die Konfiguration verhindert.</p>
 <p>Beispiel: Eine <strong>Intranet-Instanz</strong> könnte zur Konfiguration genutzt werden, während die <strong>Internet-Instanz</strong> für den Zugriff gesperrt ist. Beide Instanzen können sich den <strong>Storage</strong> teilen oder dieser kann zwischen ihnen kopiert werden.</p>
+<p>Ab Version 8.26.5001: Bei <code class="docutils literal notranslate"><span class="pre">false</span></code> sind auch die Anmeldung mit ClientId/ClientSecret (<code class="docutils literal notranslate"><span class="pre">/rest/login</span></code>) und die Selbstregistrierung gesperrt, das Anmelde-Cookie der API wird nicht verwendet (<a class="reference internal" href="../../annex/security.html#annex-security-cookies-required"><span class="std std-ref">Details</span></a>).</p>
 </td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">subscriber-login-allowed-redirect-hosts</span></code></p></td>
@@ -345,6 +346,7 @@ Diese Option ist für geschlossene Instanzen sinnvoll, die ausschließlich von e
 <li><p>Bei der <strong>Erstinstallation</strong> sollte dieser Wert auf <code class="docutils literal notranslate"><span class="pre">true</span></code> gesetzt werden, damit mindestens ein Administrator-Subscriber erstellt werden kann.</p></li>
 <li><p>Anschließend kann der Wert auf <code class="docutils literal notranslate"><span class="pre">false</span></code> gesetzt werden. Es empfiehlt sich dann, eine separate <strong>Intranet- oder Testinstanz</strong> der API bereitzustellen, auf die nur der Administrator Zugriff hat und über die bei Bedarf neue Subscriber angelegt werden können. Diese Instanz muss auf die gleiche <strong>Datenbank</strong> zugreifen.</p></li>
 </ul>
+<p>Ab Version 8.26.5001 wirkt der Wert nur, wenn auch <code class="docutils literal notranslate"><span class="pre">allow-subscriber-login</span></code> = <code class="docutils literal notranslate"><span class="pre">true</span></code> ist.</p>
 </td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">subscription-tools</span></code></p></td>
@@ -426,7 +428,7 @@ Werden vom Anwender beispielsweise CSV Dateien heruntergeladen, muss das Encodin
 </ul>
 </section>
 <section id="abschnitt-logging">
-<h3>Abschnitt <code class="docutils literal notranslate"><span class="pre">Logging</span></code><a class="headerlink" href="#abschnitt-logging" title="Link to this heading">¶</a></h3>
+<span id="api-config-logging"></span><h3>Abschnitt <code class="docutils literal notranslate"><span class="pre">Logging</span></code><a class="headerlink" href="#abschnitt-logging" title="Link to this heading">¶</a></h3>
 <div class="admonition note">
 <p class="admonition-title">Bemerkung</p>
 <p>WebGIS unterscheidet zwei weitgehend unabhängige Logging-Ebenen: Das <strong>GeoService
@@ -444,7 +446,7 @@ Serilog-Sinks, Seq, …), siehe <a class="reference internal" href="../appsettin
 <span class="nt">&lt;add</span><span class="w"> </span><span class="na">key=</span><span class="s">"Log_Performance_Columns"</span><span class="w"> </span><span class="na">value=</span><span class="s">"SESSIONID;MAPREQUESTID;CLIENTIP;DATE;TIME;MAPNAME;USERNAME;X;Y;SCALE"</span><span class="w"> </span><span class="nt">/&gt;</span>
 <span class="nt">&lt;add</span><span class="w"> </span><span class="na">key=</span><span class="s">"logging-log-exceptions"</span><span class="w"> </span><span class="na">value=</span><span class="s">"true"</span><span class="w"> </span><span class="nt">/&gt;</span>
 
-<span class="cm">&lt;!-- optional: wie Benutzernamen in den Performance-/Exception-Logs gespeichert werden: "plaintext" (default), "hash", "none" --&gt;</span>
+<span class="cm">&lt;!-- optional: wie Benutzernamen in den Performance-/Exception-Logs gespeichert werden: "plaintext" (default), "hash", "none", "domain", "masked", "domainhash", "partial", "prefix" --&gt;</span>
 <span class="nt">&lt;add</span><span class="w"> </span><span class="na">key=</span><span class="s">"logging-username-mode"</span><span class="w"> </span><span class="na">value=</span><span class="s">"plaintext"</span><span class="w"> </span><span class="nt">/&gt;</span>
 
 <span class="cm">&lt;!-- nur für die Datenbank-basierten Typen unten erforderlich --&gt;</span>
@@ -522,12 +524,28 @@ Log-Zeilen hinweg wiedererkennen kann, ohne den tatsächlichen Benutzernamen zu
 speichern.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">none</span></code> - das Feld bleibt immer leer, es wird kein Benutzername protokolliert.</p></li>
 </ul>
+<p>Ab Version 8.26.5001 zusätzlich (ein WebGIS-Präfix wie <code class="docutils literal notranslate"><span class="pre">nt-user::</span></code>/<code class="docutils literal notranslate"><span class="pre">subscriber::</span></code>
+bleibt dabei immer erhalten; als Domain gilt bei <code class="docutils literal notranslate"><span class="pre">DOMAIN\user</span></code> der Teil vor dem <code class="docutils literal notranslate"><span class="pre">\</span></code>,
+sonst der Teil nach dem letzten <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> - getrimmt und kleingeschrieben):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">domain</span></code> - nur die Domain (<code class="docutils literal notranslate"><span class="pre">user123&#64;example.com</span></code> → <code class="docutils literal notranslate"><span class="pre">example.com</span></code>,
+<code class="docutils literal notranslate"><span class="pre">nt-user::DOM\max</span></code> → <code class="docutils literal notranslate"><span class="pre">nt-user::dom</span></code>); ohne Domain nur das Präfix bzw. leer.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">masked</span></code> - der Benutzerteil wird durch <code class="docutils literal notranslate"><span class="pre">*</span></code> ersetzt (<code class="docutils literal notranslate"><span class="pre">*&#64;example.com</span></code>,
+<code class="docutils literal notranslate"><span class="pre">nt-user::dom\*</span></code>; ohne Domain <code class="docutils literal notranslate"><span class="pre">*</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">domainhash</span></code> - wie <code class="docutils literal notranslate"><span class="pre">masked</span></code>, aber statt <code class="docutils literal notranslate"><span class="pre">*</span></code> steht der <code class="docutils literal notranslate"><span class="pre">hash</span></code> des gesamten
+Benutzernamens (<code class="docutils literal notranslate"><span class="pre">&lt;hash&gt;&#64;example.com</span></code>). So lassen sich Benutzer pro Domain
+unterscheiden, der Hash ist identisch mit dem aus <code class="docutils literal notranslate"><span class="pre">hash</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">partial</span></code> - wie <code class="docutils literal notranslate"><span class="pre">masked</span></code>, aber die ersten zwei Zeichen bleiben sichtbar
+(<code class="docutils literal notranslate"><span class="pre">us***&#64;example.com</span></code>; bei maximal zwei Zeichen nur <code class="docutils literal notranslate"><span class="pre">***</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">prefix</span></code> - nur das WebGIS-Präfix (z. B. <code class="docutils literal notranslate"><span class="pre">nt-user::</span></code>, <code class="docutils literal notranslate"><span class="pre">subscriber::</span></code>); ohne Präfix
+bleibt das Feld leer.</p></li>
+</ul>
 </td>
 </tr>
 </tbody>
 </table>
 <section id="datenbank-backends-sqlserver-postgres-sqlite-oracle">
-<h4>Datenbank-Backends (<code class="docutils literal notranslate"><span class="pre">sqlserver</span></code>/<code class="docutils literal notranslate"><span class="pre">postgres</span></code>/<code class="docutils literal notranslate"><span class="pre">sqlite</span></code>/<code class="docutils literal notranslate"><span class="pre">oracle</span></code>)<a class="headerlink" href="#datenbank-backends-sqlserver-postgres-sqlite-oracle" title="Link to this heading">¶</a></h4>
+<span id="api-config-logging-db"></span><h4>Datenbank-Backends (<code class="docutils literal notranslate"><span class="pre">sqlserver</span></code>/<code class="docutils literal notranslate"><span class="pre">postgres</span></code>/<code class="docutils literal notranslate"><span class="pre">sqlite</span></code>/<code class="docutils literal notranslate"><span class="pre">oracle</span></code>)<a class="headerlink" href="#datenbank-backends-sqlserver-postgres-sqlite-oracle" title="Link to this heading">¶</a></h4>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 30.0%" />
@@ -558,6 +576,14 @@ speichern.</p></li>
 </table>
 <p>Zu beachten:</p>
 <ul class="simple">
+<li><p>Die Datenbank-Backends schreiben ausschließlich <strong>Performance</strong>- (<code class="docutils literal notranslate"><span class="pre">webgis_performance</span></code>) und
+<strong>Exception</strong>-Einträge (<code class="docutils literal notranslate"><span class="pre">webgis_exceptions</span></code>). Usage-, OGC-, DataLinq- und Warnungs-Logging
+wird von ihnen nicht unterstützt (dafür <code class="docutils literal notranslate"><span class="pre">files</span></code>/<code class="docutils literal notranslate"><span class="pre">microsoft</span></code> verwenden).</p></li>
+<li><p>Der Datenbankbenutzer aus dem Connection-String benötigt <code class="docutils literal notranslate"><span class="pre">INSERT</span></code>-Rechte. Damit die Tabellen
+automatisch angelegt bzw. um fehlende Spalten ergänzt werden können, zusätzlich
+<code class="docutils literal notranslate"><span class="pre">CREATE</span> <span class="pre">TABLE</span></code>/<code class="docutils literal notranslate"><span class="pre">ALTER</span> <span class="pre">TABLE</span></code> (bei Oracle auch <code class="docutils literal notranslate"><span class="pre">CREATE</span> <span class="pre">SEQUENCE</span></code>/<code class="docutils literal notranslate"><span class="pre">CREATE</span> <span class="pre">TRIGGER</span></code>).
+Existieren die Tabellen bereits mit allen Spalten (z. B. einmalig von einem berechtigten
+Benutzer angelegt), reicht <code class="docutils literal notranslate"><span class="pre">INSERT</span></code>.</p></li>
 <li><p>WebGIS stellt jedem Connection-String intern selbst ein Präfix (<code class="docutils literal notranslate"><span class="pre">mssql:</span></code>/<code class="docutils literal notranslate"><span class="pre">postgres:</span></code>/
 <code class="docutils literal notranslate"><span class="pre">sqlite:</span></code>/<code class="docutils literal notranslate"><span class="pre">oracle:</span></code>) voran, bevor er an <code class="docutils literal notranslate"><span class="pre">E.Standard.DbConnector</span></code> übergeben wird, der ihn
 an den passenden ADO.NET-Provider weiterreicht.</p></li>
@@ -1715,6 +1741,51 @@ ausgegraut und mit einem entsprechenden Hinweis angezeigt. Bei einer dateibasier
 </ul>
 </div>
 </section>
+<section id="hmac-authentifizierung">
+<span id="api-config-security-hmac"></span><h4>HMAC-Authentifizierung<a class="headerlink" href="#hmac-authentifizierung" title="Link to this heading">¶</a></h4>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 8.26.4904.</span></p>
+</div>
+<p>Viewer und API-Clients signieren Aufrufe an die API mit einem HMAC-Schlüssel. Die Prüfung dieser Aufrufe kann in der
+<em>Section</em> <code class="docutils literal notranslate"><span class="pre">security</span></code> angepasst werden. Alle Schlüssel sind optional, die Werte im Beispiel entsprechen den Standardwerten:</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;section</span><span class="w"> </span><span class="na">name=</span><span class="s">"security"</span><span class="nt">&gt;</span>
+<span class="w">    </span><span class="nt">&lt;add</span><span class="w"> </span><span class="na">key=</span><span class="s">"hmac-key-lifetime-minutes"</span><span class="w"> </span><span class="na">value=</span><span class="s">"0"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;add</span><span class="w"> </span><span class="na">key=</span><span class="s">"hmac-min-version"</span><span class="w"> </span><span class="na">value=</span><span class="s">"1"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;add</span><span class="w"> </span><span class="na">key=</span><span class="s">"hmac-max-clock-skew-seconds"</span><span class="w"> </span><span class="na">value=</span><span class="s">"60"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="nt">&lt;/section&gt;</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p><strong>Attribut</strong></p></th>
+<th class="head"><p><strong>Beschreibung</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hmac-key-lifetime-minutes</span></code></p></td>
+<td><p>Lebensdauer der HMAC-Schlüssel, die die API selbst für <strong>API-Clients</strong> (<code class="docutils literal notranslate"><span class="pre">requesthmac</span></code>, Client-Id/Secret) erzeugt. <code class="docutils literal notranslate"><span class="pre">0</span></code> = Standard des Caches (7 Tage).
+Die Schlüssel der im Portal angemeldeten Benutzer werden vom Portal erzeugt; deren Lebensdauer wird in der <code class="docutils literal notranslate"><span class="pre">portal.config</span></code> eingestellt
+(siehe <a class="reference internal" href="../portal/index.html#portal-config-hmac-key-lifetime"><span class="std std-ref">hmac-key-lifetime-minutes</span></a>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hmac-min-version</span></code></p></td>
+<td><p>Aufrufe, die mit einer älteren HMAC-Schlüsselversion signiert sind, werden abgelehnt. <code class="docutils literal notranslate"><span class="pre">1</span></code> = alle Versionen erlaubt, <code class="docutils literal notranslate"><span class="pre">2</span></code> = nur die aktuelle Version.
+Gilt für alle Schlüssel, auch für die vom Portal erzeugten.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hmac-max-clock-skew-seconds</span></code></p></td>
+<td><p>Maximale Abweichung des Zeitstempels eines Aufrufs von der Serverzeit, <strong>in beide Richtungen</strong>. Bisher wurden Zeitstempel in der Zukunft
+unbegrenzt akzeptiert. Gehen die Uhren von Clients vor, kann der Wert erhöht werden. Gilt für alle Schlüssel.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Bemerkung</p>
+<p>Der Vergleich der Signatur erfolgt ab dieser Version zeitkonstant.</p>
+</div>
+</section>
 <section id="benutzerdefinierte-dienste">
 <span id="api-config-security-custom-services"></span><h4>Benutzerdefinierte Dienste<a class="headerlink" href="#benutzerdefinierte-dienste" title="Link to this heading">¶</a></h4>
 <div class="versionadded">
@@ -2083,6 +2154,7 @@ Um zu prüfen, ob die <strong>DataLinq-Einstellungen</strong> korrekt gesetzt si
 <li><a class="reference internal" href="#security">Security</a><ul>
 <li><a class="reference internal" href="#ausgehende-tls-verbindungen-serverzertifikate">Ausgehende TLS-Verbindungen (Serverzertifikate)</a></li>
 <li><a class="reference internal" href="#subscriber-anmeldung">Subscriber-Anmeldung</a></li>
+<li><a class="reference internal" href="#hmac-authentifizierung">HMAC-Authentifizierung</a></li>
 <li><a class="reference internal" href="#benutzerdefinierte-dienste">Benutzerdefinierte Dienste</a></li>
 <li><a class="reference internal" href="#darstellungsfilter-visfilter">Darstellungsfilter (Visfilter)</a></li>
 </ul>

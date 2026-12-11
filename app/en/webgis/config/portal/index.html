@@ -293,10 +293,10 @@ This section explains how to adapt the file to your own requirements for product
 </div>
 </td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">accept-legacy-auth-cookie</span></code></p></td>
-<td><p>Default: <code class="docutils literal notranslate"><span class="pre">false</span></code>. The login cookie of the portal uses a new format and contains an expiry date. Cookies in the old format written by older versions are no longer accepted; users have to sign in once again after the update. With <code class="docutils literal notranslate"><span class="pre">true</span></code>, old cookies are still read for a transition period (the expiry date is checked as well). This should only be used for a short transition period. See <a class="reference internal" href="../../annex/security.html#annex-security-sessions"><span class="std std-ref">Sessions and cookies</span></a>.</p>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">auth-cookie-generation</span></code></p></td>
+<td><p>Default: empty. Any text that is written into every login cookie of the portal. If the value is changed (e.g. <code class="docutils literal notranslate"><span class="pre">2</span></code>), all existing logins become invalid and all users have to sign in again (e.g. after a security incident). With several portal instances, the value must be the same everywhere. See <a class="reference internal" href="../../annex/security.html#annex-security-sessions"><span class="std std-ref">Sessions and cookies</span></a>.</p>
 <div class="versionadded">
-<p><span class="versionmodified added">Added in version 8.26.4601.</span></p>
+<p><span class="versionmodified added">Added in version 8.26.5001.</span></p>
 </div>
 </td>
 </tr>
@@ -315,10 +315,26 @@ This section explains how to adapt the file to your own requirements for product
 </div>
 </td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">instance-profile</span></code></p></td>
+<tr class="row-odd"><td><p><cite>encode-app-template-query-parameters</cite></p></td>
+<td><p>Default: <cite>true</cite>. Values passed to a portal app via <cite>?parameters=key=value|…</cite> are encoded for JavaScript strings. Placeholders used outside of a string in the template (e.g. <cite>{{title}}</cite>) and values starting with <cite>javascript:</cite>, <cite>vbscript:</cite> or <cite>data:</cite> are not replaced. With <cite>false</cite> the values are inserted unchanged as before (unsafe, cross-site scripting). Parameters stored with the app are not affected.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 8.26.4904.</span></p>
+</div>
+</td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">instance-profile</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">internet</span></code> or <code class="docutils literal notranslate"><span class="pre">intranet</span></code>. States how the portal is operated. The <a class="reference internal" href="../../annex/security.html#annex-security-report"><span class="std std-ref">security report</span></a> of the API then only shows the rating for this profile for the portal. Without an entry both ratings are shown.</p>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 8.26.4901.</span></p>
+</div>
+</td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hmac-key-lifetime-minutes</span></code></p></td>
+<td><p id="portal-config-hmac-key-lifetime">Lifetime (minutes) of the HMAC keys the portal creates for logged-in users. <code class="docutils literal notranslate"><span class="pre">0</span></code> (default) = cache default (7 days).
+For anonymous users the key remains valid indefinitely. The other HMAC settings (minimum version, time window) are set in the
+<code class="docutils literal notranslate"><span class="pre">api.config</span></code>, see <a class="reference internal" href="../api/index.html#api-config-security-hmac"><span class="std std-ref">HMAC authentication</span></a>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 8.26.4904.</span></p>
 </div>
 </td>
 </tr>
@@ -372,7 +388,7 @@ Example: <code class="docutils literal notranslate"><span class="pre">domain\{0}
 </table>
 </section>
 <section id="section-cache-database">
-<h2>Section <code class="docutils literal notranslate"><span class="pre">Cache</span> <span class="pre">database</span></code><a class="headerlink" href="#section-cache-database" title="Link to this heading">¶</a></h2>
+<span id="portal-config-cache"></span><h2>Section <code class="docutils literal notranslate"><span class="pre">Cache</span> <span class="pre">database</span></code><a class="headerlink" href="#section-cache-database" title="Link to this heading">¶</a></h2>
 <p>This database stores the <strong>sessions</strong>. It must contain the <code class="docutils literal notranslate"><span class="pre">webgis_cache</span></code> table (see above).
 If the <strong>Portal application</strong> is used as well, both the <strong>API</strong> and the <strong>Portal</strong> must use the same session cache.</p>
 <p>The values must match those in <code class="docutils literal notranslate"><span class="pre">api.config</span></code>:</p>
@@ -394,6 +410,10 @@ If the <strong>Portal application</strong> is used as well, both the <strong>API
 <li><p><code class="docutils literal notranslate"><span class="pre">db</span></code>: for a database</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">fs</span></code>: for the file system</p></li>
 </ul>
+<p>The logins (sessions) of the portal are stored in the cache as well. Without <code class="docutils literal notranslate"><span class="pre">cache-provider</span></code>, signing in to the portal is not possible (warning in the log file at startup).</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 8.26.5001: </span>Portal sessions are stored in the cache.</p>
+</div>
 </td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cache-connectionstring</span></code></p></td>
@@ -492,7 +512,9 @@ If the <strong>Portal application</strong> is used as well, both the <strong>API
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">allow-subscriber-login</span></code></p></td>
-<td><p>Controls whether subscribers can log in to this instance. A detailed description of this key is available in <code class="docutils literal notranslate"><span class="pre">api.config</span></code> under the <code class="docutils literal notranslate"><span class="pre">Subscriber</span> <span class="pre">Registration</span></code> section.</p></td>
+<td><p>Controls whether subscribers can log in to this instance. A detailed description of this key is available in <code class="docutils literal notranslate"><span class="pre">api.config</span></code> under the <code class="docutils literal notranslate"><span class="pre">Subscriber</span> <span class="pre">Registration</span></code> section.</p>
+<p>Since version 8.26.5001: With <code class="docutils literal notranslate"><span class="pre">false</span></code>, the administrator login (<code class="docutils literal notranslate"><span class="pre">/auth/loginAsAdmin</span></code>) is blocked as well. The login cookie of the portal is only used if an authentication method needs it (<a class="reference internal" href="../../annex/security.html#annex-security-cookies-required"><span class="std std-ref">Details</span></a>).</p>
+</td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">query-custom-map-layout</span></code></p></td>
 <td><p>Allows the use of custom layouts in the map viewer depending on screen size. This key defines whether custom layouts are allowed (<code class="docutils literal notranslate"><span class="pre">true</span></code>) or prohibited (<code class="docutils literal notranslate"><span class="pre">false</span></code>).</p></td>

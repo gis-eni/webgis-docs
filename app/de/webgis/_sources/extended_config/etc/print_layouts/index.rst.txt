@@ -507,6 +507,25 @@ Wenn der Anwender nun eine Karte mit diesem Layout drucken möchte, kann er aus 
 
 Datenbanktexte können somit von einem in der Karte befindlichen Objekt abhängig gemacht werden.
 
+.. _print-layout-sql-placeholders:
+
+Platzhalter in SQL-Abfragen
+---------------------------
+
+.. versionchanged:: 8.26.4903
+   Benutzerwerte werden in SQL-Abfragen als Parameter übergeben und nicht mehr als Text eingesetzt (Schutz vor SQL-Injection).
+
+In den SQL-Abfragen von `<dbtext>` (Attribut `sql`) und `<constraint>` (Attribut `value` mit `connectionid`) werden die Platzhalter für Benutzerwerte – `[HEADERID]`, `[TITLE]`, `[PURPOSE]`, `[SECTION]`, `[USER]` sowie frei definierte Benutzertexte – als Datenbank-Parameter übergeben:
+
+* `'[HEADERID]'` (mit Hochkommas) wird inklusive der Hochkommas durch einen Parameter ersetzt.
+* `[HEADERID]` (ohne Hochkommas) wird ebenfalls durch einen Parameter ersetzt; ganzzahlige Werte werden dabei als Zahl übergeben.
+
+Bestehende Abfragen wie `WHERE RoutenID=[HEADERID]` oder `WHERE Name='[TITLE]'` funktionieren daher unverändert.
+
+Steht ein Platzhalter **innerhalb** eines Textliterals (z. B. `LIKE '%[TITLE]%'`), funktioniert die Abfrage nicht mehr. Solche Abfragen müssen auf eine Verkettung umgestellt werden, z. B. `LIKE '%' || [TITLE] || '%'` (SQL Server: `'%' + [TITLE] + '%'`).
+
+Vom System erzeugte Werte (z. B. `[SCALE]`, `[DATE]`, Koordinaten) werden weiterhin als Text eingesetzt.
+
 Bedingungen (Constraints)
 =========================
 

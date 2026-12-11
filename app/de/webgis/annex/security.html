@@ -297,14 +297,47 @@ nie. <code class="docutils literal notranslate"><span class="pre">never</span></
 <code class="docutils literal notranslate"><span class="pre">0</span></code> = unbegrenzt, nicht empfohlen).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">session-idle-timeout-minutes</span></code>: Abmeldung nach Inaktivität (Standard <code class="docutils literal notranslate"><span class="pre">0</span></code> = aus). Im Internet z. B. 30 bis 60 Minuten.</p></li>
 </ul>
-<p>Das Anmelde-Cookie des <strong>Portals</strong> (<code class="docutils literal notranslate"><span class="pre">webgis5core-portal-auth2</span></code>) verwendet ein neues Format
-und enthält ein Ablaufdatum, das bei jedem Zugriff geprüft wird. Ungültige oder abgelaufene Cookies werden verworfen und gelöscht.
-Cookies im alten Format werden nicht mehr akzeptiert, Benutzer müssen sich nach dem Update einmal
-neu anmelden. Als Übergangslösung kann <code class="docutils literal notranslate"><span class="pre">security:accept-legacy-auth-cookie</span></code> in der <code class="docutils literal notranslate"><span class="pre">portal.config</span></code> auf <code class="docutils literal notranslate"><span class="pre">true</span></code> gesetzt werden
-(<a class="reference internal" href="../config/portal/index.html#portal-config-security"><span class="std std-ref">Details</span></a>). Bei mehreren Portal-Instanzen (Cluster) sollten alle Instanzen gleichzeitig aktualisiert werden.</p>
+<p>Das Anmelde-Cookie des <strong>Portals</strong> (<code class="docutils literal notranslate"><span class="pre">webgis5core-portal-auth2</span></code>) ist verschlüsselt und enthält nur noch einen Verweis auf eine
+<strong>serverseitige Sitzung</strong>. Benutzer, Rollen und Ablaufdatum liegen im Cache des Portals (<code class="docutils literal notranslate"><span class="pre">cache-provider</span></code>,
+<a class="reference internal" href="../config/portal/index.html#portal-config-cache"><span class="std std-ref">Details</span></a>) und werden bei jedem Zugriff geprüft:</p>
+<ul class="simple">
+<li><p>Beim <strong>Abmelden</strong> wird die Sitzung am Server gelöscht. Ein kopiertes Cookie ist danach ungültig.</p></li>
+<li><p>Bei jeder Anmeldung entsteht eine neue Sitzung, die vorherige Sitzung des Browsers wird gelöscht.</p></li>
+<li><p>Ist der Cache nicht erreichbar, gilt der Benutzer als nicht angemeldet.</p></li>
+<li><p>Mit <code class="docutils literal notranslate"><span class="pre">security:auth-cookie-generation</span></code> in der <code class="docutils literal notranslate"><span class="pre">portal.config</span></code> können alle Anmeldungen auf einmal ungültig gemacht werden
+(<a class="reference internal" href="../config/portal/index.html#portal-config-security"><span class="std std-ref">Details</span></a>).</p></li>
+<li><p>Bei mehreren Portal-Instanzen müssen alle Instanzen denselben <code class="docutils literal notranslate"><span class="pre">cache-provider</span></code> verwenden. Mit <code class="docutils literal notranslate"><span class="pre">cache-aside-provider</span></code> = <code class="docutils literal notranslate"><span class="pre">inapp</span></code>
+kann eine abgemeldete Sitzung auf den anderen Instanzen noch bis zu <code class="docutils literal notranslate"><span class="pre">cache-aside-connectionstring</span></code> Sekunden gültig sein. In diesem
+Fall wird <code class="docutils literal notranslate"><span class="pre">redis</span></code> als Cache Aside empfohlen.</p></li>
+<li><p>Die Cache-Provider <code class="docutils literal notranslate"><span class="pre">db</span></code> und <code class="docutils literal notranslate"><span class="pre">fs</span></code> löschen abgelaufene Einträge nicht (<code class="docutils literal notranslate"><span class="pre">fs</span></code> nur beim Start). Abgelaufene Sitzungen werden
+beim nächsten Zugriff verworfen, bleiben aber bis dahin im Cache.</p></li>
+</ul>
+<p>Cookies älterer Versionen werden nicht mehr akzeptiert, Benutzer müssen sich nach dem Update einmal neu anmelden. Bei mehreren
+Portal-Instanzen (Cluster) sollten alle Instanzen gleichzeitig aktualisiert werden.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Geändert in Version 8.26.5001: </span>Serverseitige Sitzungen für das Anmelde-Cookie des Portals, <code class="docutils literal notranslate"><span class="pre">security:accept-legacy-auth-cookie</span></code> entfällt.</p>
+</div>
 <p>Die Anmelde-Cookies von <strong>API</strong> und <strong>CMS</strong> werden mit einem authentifizierten Verfahren (AES-GCM) verschlüsselt und können nicht
 manipuliert werden. Cookies im alten Format werden nicht akzeptiert (es gibt keine Übergangseinstellung), Benutzer müssen sich nach dem
 Update einmal neu anmelden. Bei mehreren API- oder CMS-Instanzen (Cluster) sollten alle Instanzen gleichzeitig aktualisiert werden.</p>
+<p id="annex-security-cookies-required">Die Anmelde-Cookies von Portal und API werden nur verwendet, wenn eine konfigurierte Anmeldemethode sie benötigt. Andernfalls
+werden mitgeschickte Cookies ignoriert und gelöscht, und es werden keine neuen gesetzt. Beim Start wird protokolliert, ob das
+Cookie aktiv ist (<code class="docutils literal notranslate"><span class="pre">Portal</span> <span class="pre">auth</span> <span class="pre">cookie</span> <span class="pre">enabled/disabled</span></code>, <code class="docutils literal notranslate"><span class="pre">Api</span> <span class="pre">auth</span> <span class="pre">cookie</span> <span class="pre">enabled/disabled</span></code>).</p>
+<ul class="simple">
+<li><p><strong>Portal:</strong> Das Cookie wird benötigt bei <code class="docutils literal notranslate"><span class="pre">windows</span></code> in <code class="docutils literal notranslate"><span class="pre">security_allowed_methods</span></code>, bei <code class="docutils literal notranslate"><span class="pre">allow-subscriber-login</span></code> = <code class="docutils literal notranslate"><span class="pre">true</span></code>
+oder bei OpenID Connect mit <code class="docutils literal notranslate"><span class="pre">&quot;extended-roles-from&quot;:</span> <span class="pre">&quot;windows&quot;</span></code>. Anonymer Zugriff, Header-basierte Anmeldung (z. B. PVP)
+sowie OpenID Connect und Azure AD (eigenes Cookie) kommen ohne dieses Cookie aus.</p></li>
+<li><p><strong>API:</strong> Das Cookie wird nur bei <code class="docutils literal notranslate"><span class="pre">allow-subscriber-login</span></code> = <code class="docutils literal notranslate"><span class="pre">true</span></code> benötigt.</p></li>
+<li><p>Ist <code class="docutils literal notranslate"><span class="pre">allow-subscriber-login</span></code> = <code class="docutils literal notranslate"><span class="pre">false</span></code>, sind auch die Anmeldung als Administrator im Portal (<code class="docutils literal notranslate"><span class="pre">/auth/loginAsAdmin</span></code>),
+die Anmeldung mit ClientId/ClientSecret (<code class="docutils literal notranslate"><span class="pre">/rest/login</span></code>) und die Selbstregistrierung (<code class="docutils literal notranslate"><span class="pre">allow-register-new-subscribers</span></code>)
+gesperrt.</p></li>
+<li><p><strong>Custom-Plugins</strong> (eigene Anmeldemethoden), die sich auf das Anmelde-Cookie verlassen, müssen das melden
+(<code class="docutils literal notranslate"><span class="pre">PortalAuthCookieRequired</span></code> bzw. <code class="docutils literal notranslate"><span class="pre">ApiAuthCookieRequired</span></code> = <code class="docutils literal notranslate"><span class="pre">true</span></code>). Sonst wird das Cookie nicht gesetzt und einmalig
+eine Warnung protokolliert.</p></li>
+</ul>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Geändert in Version 8.26.5001: </span>Anmelde-Cookies werden nur verwendet, wenn eine Anmeldemethode sie benötigt.</p>
+</div>
 </section>
 <section id="weiterleitungen-nach-der-anmeldung">
 <span id="annex-security-redirects"></span><h2>Weiterleitungen nach der Anmeldung<a class="headerlink" href="#weiterleitungen-nach-der-anmeldung" title="Link to this heading">¶</a></h2>
@@ -766,231 +799,224 @@ Empfehlungen gelten für Standardinstallationen. Dort, wo nicht anders angegeben
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code>; interne CA im Zertifikatsspeicher des Servers installieren</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code>; <code class="docutils literal notranslate"><span class="pre">true</span></code> nur für Legacy-Dienste in vertrauenswürdigen Netzen</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-security"><span class="std std-ref">security:accept-legacy-auth-cookie</span></a></p></td>
-<td><p>portal.config</p></td>
-<td><p>Kompatibilitäts-Opt-out</p></td>
-<td><p>Hoch</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code>; <code class="docutils literal notranslate"><span class="pre">true</span></code> nur kurzfristig während eines Updates</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-security"><span class="std std-ref">security:allowed-redirect-hosts</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-security"><span class="std std-ref">security:allowed-redirect-hosts</span></a></p></td>
 <td><p>portal.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Mittel</p></td>
 <td><p>Leer lassen oder nur eigene Hosts eintragen</p></td>
 <td><p>Wie Internet</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config/cms/index.html#cms-config-settings-security"><span class="std std-ref">allow_untrusted_server_certificates</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config/cms/index.html#cms-config-settings-security"><span class="std std-ref">allow_untrusted_server_certificates</span></a></p></td>
 <td><p>settings.config (CMS)</p></td>
 <td><p>Kompatibilitäts-Opt-out</p></td>
 <td><p>Hoch</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code>; interne CA im Zertifikatsspeicher des Servers installieren</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code>; <code class="docutils literal notranslate"><span class="pre">true</span></code> nur für Legacy-Dienste in vertrauenswürdigen Netzen</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-security"><span class="std std-ref">security:disable-anti-forgery</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-security"><span class="std std-ref">security:disable-anti-forgery</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Kompatibilitäts-Opt-out</p></td>
 <td><p>Hoch</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code>; <code class="docutils literal notranslate"><span class="pre">true</span></code> nur in Sonderfällen (Backend für andere Anwendung, Reverse Proxy)</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-security"><span class="std std-ref">security:secure-endpoint-url-password</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-security"><span class="std std-ref">security:secure-endpoint-url-password</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Mittel</p></td>
 <td><p>Setzen (starkes Passwort)</p></td>
 <td><p>Setzen empfohlen</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-security"><span class="std std-ref">security:secure-endpoint-basicauth-username</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-security"><span class="std std-ref">security:secure-endpoint-basicauth-username</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Mittel</p></td>
 <td><p>Setzen (gemeinsam mit dem Passwort)</p></td>
 <td><p>Setzen empfohlen</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-security"><span class="std std-ref">security:secure-endpoint-basicauth-password</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-security"><span class="std std-ref">security:secure-endpoint-basicauth-password</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Mittel</p></td>
 <td><p>Setzen (starkes Passwort)</p></td>
 <td><p>Setzen empfohlen</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-security"><span class="std std-ref">security:secure-endpoint-url-password</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-security"><span class="std std-ref">security:secure-endpoint-url-password</span></a></p></td>
 <td><p>portal.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Mittel</p></td>
 <td><p>Setzen (starkes Passwort)</p></td>
 <td><p>Setzen empfohlen</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-security"><span class="std std-ref">security:secure-endpoint-basicauth-username</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-security"><span class="std std-ref">security:secure-endpoint-basicauth-username</span></a></p></td>
 <td><p>portal.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Mittel</p></td>
 <td><p>Setzen (gemeinsam mit dem Passwort)</p></td>
 <td><p>Setzen empfohlen</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-security"><span class="std std-ref">security:secure-endpoint-basicauth-password</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-security"><span class="std std-ref">security:secure-endpoint-basicauth-password</span></a></p></td>
 <td><p>portal.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Mittel</p></td>
 <td><p>Setzen (starkes Passwort)</p></td>
 <td><p>Setzen empfohlen</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-security"><span class="std std-ref">use-local-url-scheme</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-security"><span class="std std-ref">use-local-url-scheme</span></a></p></td>
 <td><p>portal.config</p></td>
 <td><p>Kompatibilitäts-Opt-out</p></td>
 <td><p>Hoch</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code> (auch im Intranet HTTPS verwenden); <code class="docutils literal notranslate"><span class="pre">true</span></code> nur in Offline-/Testumgebungen</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-dynamic-content"><span class="std std-ref">dynamic-content:allow-hosts</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-dynamic-content"><span class="std std-ref">dynamic-content:allow-hosts</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Kompatibilitäts-Opt-out</p></td>
 <td><p>Hoch</p></td>
 <td><p>Leer (nur öffentliche Ziele)</p></td>
 <td><p>Nur konkrete interne Hostnamen, keine breiten Muster</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-dynamic-content"><span class="std std-ref">dynamic-content:allow-unsigned</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-dynamic-content"><span class="std std-ref">dynamic-content:allow-unsigned</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Kompatibilitäts-Opt-out</p></td>
 <td><p>Hoch</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code>; <code class="docutils literal notranslate"><span class="pre">true</span></code> nur, wenn unsignierte Karten (MapBuilder-HTML, <code class="docutils literal notranslate"><span class="pre">custom.js</span></code>) zwingend benötigt werden</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-dynamic-content"><span class="std std-ref">dynamic-content:timeout-seconds</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-dynamic-content"><span class="std std-ref">dynamic-content:timeout-seconds</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Niedrig</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">20</span></code> oder weniger</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">20</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-dynamic-content"><span class="std std-ref">dynamic-content:max-response-bytes</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-dynamic-content"><span class="std std-ref">dynamic-content:max-response-bytes</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Niedrig</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">52428800</span></code> (50 MB) oder weniger</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">52428800</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-dynamic-content"><span class="std std-ref">dynamic-content:max-redirects</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-dynamic-content"><span class="std std-ref">dynamic-content:max-redirects</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Niedrig</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">5</span></code> oder weniger</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">5</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-security-custom-services"><span class="std std-ref">security:allow-custom-services</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-security-custom-services"><span class="std std-ref">security:allow-custom-services</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Feature-Freischaltung</p></td>
 <td><p>Hoch</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code> (keine benutzerdefinierten Dienste)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code>; <code class="docutils literal notranslate"><span class="pre">true</span></code> nur, wenn die Funktion im Viewer benötigt wird</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-security-custom-services"><span class="std std-ref">security:custom-services-allow-hosts</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-security-custom-services"><span class="std std-ref">security:custom-services-allow-hosts</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Kompatibilitäts-Opt-out</p></td>
 <td><p>Hoch</p></td>
 <td><p>Leer (nur öffentliche Hosts); nie <code class="docutils literal notranslate"><span class="pre">*</span></code></p></td>
 <td><p>Nur konkrete interne Hostnamen, keine breiten Muster</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#annex-security-custom-services"><span class="std std-ref">security-add-custom-services-host-blacklist</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#annex-security-custom-services"><span class="std std-ref">security-add-custom-services-host-blacklist</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Niedrig</p></td>
 <td><p>Bei freigeschalteten Diensten setzen empfohlen</p></td>
 <td><p>Optional</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#annex-security-visfilter"><span class="std std-ref">security:visfilter-value-validation</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#annex-security-visfilter"><span class="std std-ref">security:visfilter-value-validation</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Kompatibilitäts-Opt-out</p></td>
 <td><p>Hoch</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">strict</span></code> (nie <code class="docutils literal notranslate"><span class="pre">legacy</span></code>)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">strict</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#annex-security-datalinq"><span class="std std-ref">datalinq:allow-code-editing</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#annex-security-datalinq"><span class="std std-ref">datalinq:allow-code-editing</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Feature-Freischaltung</p></td>
 <td><p>Hoch</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code> (nie <code class="docutils literal notranslate"><span class="pre">true</span></code>)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code>; <code class="docutils literal notranslate"><span class="pre">true</span></code> nur in der Entwicklungsumgebung (wird als mittleres Risiko bewertet)</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-lookup"><span class="std std-ref">lookup:term-whitelist</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-lookup"><span class="std std-ref">lookup:term-whitelist</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Mittel</p></td>
 <td><p>Standard; nur um tatsächlich benötigte Zeichen erweitern</p></td>
 <td><p>Standard</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-advanced-security"><span class="std std-ref">add-cors-origins-for-hmac</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-advanced-security"><span class="std std-ref">add-cors-origins-for-hmac</span></a></p></td>
 <td><p>portal.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Hoch</p></td>
 <td><p>Nur benötigte Drittseiten; nie <code class="docutils literal notranslate"><span class="pre">~</span></code></p></td>
 <td><p>Nur benötigte Drittseiten; nie <code class="docutils literal notranslate"><span class="pre">~</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-advanced-security"><span class="std std-ref">add-cors-origins-for-default</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-advanced-security"><span class="std std-ref">add-cors-origins-for-default</span></a></p></td>
 <td><p>portal.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Hoch</p></td>
 <td><p>Leer; nie <code class="docutils literal notranslate"><span class="pre">~</span></code></p></td>
 <td><p>Leer; nie <code class="docutils literal notranslate"><span class="pre">~</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-advanced-security"><span class="std std-ref">cors-default-allow-any-origin-without-credentials</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config/portal/index.html#portal-config-advanced-security"><span class="std std-ref">cors-default-allow-any-origin-without-credentials</span></a></p></td>
 <td><p>portal.config</p></td>
 <td><p>Kompatibilitäts-Opt-out</p></td>
 <td><p>Niedrig</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-middleware"><span class="std std-ref">middleware:use-x-forwarded-headers</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-middleware"><span class="std std-ref">middleware:use-x-forwarded-headers</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Mittel</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">true</span></code> nur hinter einem Reverse Proxy</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">true</span></code> nur hinter einem Reverse Proxy</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-middleware"><span class="std std-ref">middleware:x-forwarded-known-proxies</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-middleware"><span class="std std-ref">middleware:x-forwarded-known-proxies</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Mittel</p></td>
 <td><p>Nur die tatsächlich verwendeten Proxies</p></td>
 <td><p>Nur die tatsächlich verwendeten Proxies</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-middleware"><span class="std std-ref">middleware:x-forwarded-known-networks</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-middleware"><span class="std std-ref">middleware:x-forwarded-known-networks</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Mittel</p></td>
 <td><p>Nur die Netze der verwendeten Proxies (CIDR), keine breiten Netze</p></td>
 <td><p>Nur die Netze der verwendeten Proxies (CIDR), keine breiten Netze</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../config/api/index.html#api-config-middleware"><span class="std std-ref">middleware:use-x-forwarded-headers-logging</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../config/api/index.html#api-config-middleware"><span class="std std-ref">middleware:use-x-forwarded-headers-logging</span></a></p></td>
 <td><p>api.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Info</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code> (nur zur Fehlersuche)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code> (nur zur Fehlersuche)</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#annex-security-portal"><span class="std std-ref">allow-subscriber-user-access-page-settings</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#annex-security-portal"><span class="std std-ref">allow-subscriber-user-access-page-settings</span></a></p></td>
 <td><p>portal.config</p></td>
 <td><p>Feature-Freischaltung</p></td>
 <td><p>Mittel</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code>; <code class="docutils literal notranslate"><span class="pre">true</span></code> nur, wenn Subscriber Portalseiten bearbeiten sollen</p></td>
 <td><p>Wie Internet</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#annex-security-portal"><span class="std std-ref">security_allow_iframe_embedding</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#annex-security-portal"><span class="std std-ref">security_allow_iframe_embedding</span></a></p></td>
 <td><p>portal.config</p></td>
 <td><p>Kompatibilitäts-Opt-out</p></td>
 <td><p>Mittel</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code>; <code class="docutils literal notranslate"><span class="pre">true</span></code> nur, wenn das Portal eingebettet werden muss</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#annex-security-portal"><span class="std std-ref">header-authentication:use</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#annex-security-portal"><span class="std std-ref">header-authentication:use</span></a></p></td>
 <td><p>portal.config</p></td>
 <td><p>Feature-Freischaltung</p></td>
 <td><p>Hoch</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">true</span></code> nur hinter einem Reverse Proxy, der die Header selbst setzt</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#annex-security-legacy"><span class="std std-ref">ImpersonateUser</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#annex-security-legacy"><span class="std std-ref">ImpersonateUser</span></a></p></td>
 <td><p>api.config, portal.config</p></td>
 <td><p>Feinjustierung</p></td>
 <td><p>Mittel</p></td>

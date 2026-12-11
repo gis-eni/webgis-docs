@@ -122,10 +122,10 @@ Abschnitt ``Security``
        .. danger::  
           Dieser Wert sollte nur in lokalen oder Offline-Umgebungen (z. B. für Testzwecke) auf ``true`` gesetzt werden. Auch für Intranetanwendungen wird heute eine verschlüsselte Verbindung über SSL empfohlen.
 
-   * - ``accept-legacy-auth-cookie``
-     - Standard: ``false``. Das Anmelde-Cookie des Portals verwendet ein neues Format und enthält ein Ablaufdatum. Cookies im alten Format, die von älteren Versionen geschrieben wurden, werden nicht mehr akzeptiert; Benutzer müssen sich nach dem Update einmal neu anmelden. Mit ``true`` werden alte Cookies übergangsweise noch gelesen (das Ablaufdatum wird auch dabei geprüft). Das sollte nur für eine kurze Übergangszeit verwendet werden. Siehe :ref:`annex-security-sessions`.
+   * - ``auth-cookie-generation``
+     - Standard: leer. Beliebiger Text, der in jedes Anmelde-Cookie des Portals geschrieben wird. Wird der Wert geändert (z. B. ``2``), werden alle bestehenden Anmeldungen ungültig und alle Benutzer müssen sich neu anmelden (z. B. nach einem Sicherheitsvorfall). Bei mehreren Portal-Instanzen muss der Wert überall gleich sein. Siehe :ref:`annex-security-sessions`.
 
-       .. versionadded:: 8.26.4601
+       .. versionadded:: 8.26.5001
    * - ``cookie-secure``
      - ``auto`` (Standard): Das Anmelde-Cookie des Portals erhält das *Secure*-Flag nur bei HTTPS-Aufrufen, Installationen über ``http://localhost`` oder ohne TLS funktionieren weiterhin. ``always``: immer (nur mit HTTPS verwenden), ``never``: nie. Das Cookie wird immer mit *HttpOnly* und *SameSite=Lax* gesetzt. Hinter einem TLS-terminierenden Reverse Proxy müssen die ``X-Forwarded-*``-Header korrekt weitergegeben werden, damit ``auto`` HTTPS erkennt.
 
@@ -136,10 +136,23 @@ Abschnitt ``Security``
        Der Host der Portal-Url und der API-Url sind immer erlaubt. Es sind nur ``http``- und ``https``-Ziele zulässig. Nicht erlaubte Ziele werden nicht signiert und die Weiterleitung wird verworfen. Mit ``*.`` am Anfang werden auch alle Subdomains erlaubt. Es sollten nur **eigene** Hosts eingetragen werden. Siehe :ref:`annex-security-redirects`.
 
        .. versionadded:: 8.26.4601
+   * - `encode-app-template-query-parameters`
+     - Standard: `true`. Werte, die einer Portal-App über `?parameters=key=value|...` übergeben werden, werden für JavaScript-Strings codiert. Platzhalter, die im Template außerhalb eines Strings stehen (z. B. `{{title}}`), sowie Werte, die mit `javascript:`, `vbscript:` oder `data:` beginnen, werden dabei nicht ersetzt. Mit `false` werden die Werte wie bisher unverändert eingesetzt (unsicher, Cross-Site-Scripting). In der App gespeicherte Parameter sind nicht betroffen.
+
+       .. versionadded:: 8.26.4904
    * - ``instance-profile``
      - ``internet`` oder ``intranet``. Gibt an, wie das Portal betrieben wird. Der :ref:`Security-Bericht <annex-security-report>` der API zeigt für das Portal dann nur die Bewertung für dieses Profil. Ohne Eintrag werden beide Bewertungen angezeigt.
 
        .. versionadded:: 8.26.4901
+   * - ``hmac-key-lifetime-minutes``
+     - .. _portal-config-hmac-key-lifetime:
+
+       Lebensdauer (Minuten) der HMAC-Schlüssel, die das Portal für angemeldete Benutzer erzeugt. ``0`` (Standard) = Standard des Caches (7 Tage).
+       Für anonyme Benutzer bleibt der Schlüssel unbegrenzt gültig. Die übrigen HMAC-Einstellungen (Mindestversion, Zeitfenster) werden in der
+       ``api.config`` festgelegt, siehe :ref:`api-config-security-hmac`.
+
+       .. versionadded:: 8.26.4904
+
 Zusätzlich können hier optionale Anmeldeinformationen für gesicherte Endpunkte definiert werden, 
 z. B. für das Löschen des (User) Caches. Diese Endpunkte sollten mit einem Passwort geschützt werden, um unbefugten Zugriff zu verhindern. 
 Die folgenden Schlüssel ermöglichen die Konfiguration dieser Anmeldeinformationen:
@@ -180,6 +193,8 @@ Bei Verwendung der Windows-Authentifizierung können hier Konfigurationswerte f�
      - Definiert das **Format für die Anmeldung** im LDAP-Verzeichnis.  
        Beispiel: ``Domäne\{0}``
 
+.. _portal-config-cache:
+
 Abschnitt ``Cache Datenbank``
 =============================
 
@@ -200,6 +215,11 @@ Die Werte müssen mit denen in der ``api.config`` übereinstimmen:
        
        - ``db``: für eine Datenbank
        - ``fs``: für das Dateisystem
+
+       Im Cache werden auch die Anmeldungen (Sitzungen) des Portals gespeichert. Ohne ``cache-provider`` ist keine Anmeldung am Portal möglich (Warnung im Logfile beim Start).
+
+       .. versionchanged:: 8.26.5001
+          Portal-Sitzungen werden im Cache gespeichert.
    * - ``cache-connectionstring``
      - Connection-String für die Datenbank oder Pfad im Filesystem.
 
@@ -273,6 +293,8 @@ Abschnitt ``Advanced Security``
      - Beschreibung
    * - ``allow-subscriber-login``
      - Steuert, ob sich Subscriber an dieser Instanz anmelden können. Eine detaillierte Beschreibung dieses Schlüssels befindet sich in der ``api.config`` unter dem Abschnitt ``Subscriber Registration``.
+
+       Ab Version 8.26.5001: Bei ``false`` ist auch die Anmeldung als Administrator (``/auth/loginAsAdmin``) gesperrt. Das Anmelde-Cookie des Portals wird nur verwendet, wenn eine Anmeldemethode es benötigt (:ref:`Details <annex-security-cookies-required>`).
    * - ``query-custom-map-layout``
      - Ermöglicht die Verwendung benutzerdefinierter Layouts im Kartenviewer, abhängig von der Bildschirmgröße. Mit diesem Schlüssel kann festgelegt werden, ob benutzerdefinierte Layouts zugelassen (``true``) oder untersagt (``false``) werden.
    * - ``add-cors-origins-for-hmac``

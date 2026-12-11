@@ -306,6 +306,20 @@ In this case, simply specify the abbreviation <code class="docutils literal notr
 query with a <em>ConnectionString</em>, this is usually a complete <code class="docutils literal notranslate"><span class="pre">SELECT</span> <span class="pre">FROM</span> <span class="pre">WHERE</span></code> statement.
 If you use the <em>MapServer</em> for the query (ConnectionString = <code class="docutils literal notranslate"><span class="pre">#</span></code>), only the <code class="docutils literal notranslate"><span class="pre">WHERE</span></code> clause is specified here (without WHERE).</p>
 <p>The names of the search terms can be entered as placeholders (e.g. <code class="docutils literal notranslate"><span class="pre">{{kg}}</span></code>, don’t forget wildcards).</p>
+<div class="admonition warning" id="cms-queries-lookup-security">
+<p class="admonition-title">Warning</p>
+<p>Direct database queries (<em>ConnectionString</em> to a database) for lookup lists are considered <strong>legacy</strong>.
+It is recommended to query the values directly via the <em>MapServer</em> (ConnectionString <code class="docutils literal notranslate"><span class="pre">#</span></code>, distinct query)
+or to use <strong>DataLinq</strong> as the source and work with parameters there.</p>
+<p>If database queries are still used, placeholders must <strong>always be enclosed in single quotes</strong>
+(e.g. <code class="docutils literal notranslate"><span class="pre">KG='{{kg}}'</span></code>, not <code class="docutils literal notranslate"><span class="pre">KG={{kg}}</span></code>). Without quotes, user input can alter the condition
+(SQL injection).</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 8.26.4903: </span>Input for placeholders may only contain letters, digits, spaces and the characters <code class="docutils literal notranslate"><span class="pre">_</span> <span class="pre">.</span> <span class="pre">,</span> <span class="pre">%</span> <span class="pre">/</span> <span class="pre">#</span> <span class="pre">-</span></code>,
+the character sequence <code class="docutils literal notranslate"><span class="pre">--</span></code> is not allowed. Additional characters can be allowed per search field
+via the <em>SqlInjectionWhiteList</em>.</p>
+</div>
+</div>
 <p>For our example, the <em>SqlStatements</em> could look as follows:</p>
 <p><strong>KG</strong></p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">KG</span> <span class="n">like</span> <span class="s1">'{{kg}}%'</span>

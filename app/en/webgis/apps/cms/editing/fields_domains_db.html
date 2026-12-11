@@ -205,6 +205,18 @@ list is <strong>dependent on another selection list</strong>.</p>
 If the selection there changes, the dependent selection list is also <strong>automatically updated</strong>.
 The dependency arises from the placeholder:</p>
 <p><code class="docutils literal notranslate"><span class="pre">WHERE</span> <span class="pre">...</span> <span class="pre">=</span> <span class="pre">'{{SYSTEM}}'</span></code></p>
+<div class="admonition warning" id="cms-editing-domains-db-security">
+<p class="admonition-title">Warning</p>
+<p>Lookup lists directly from a database are considered <strong>legacy</strong>. A lookup list via the service
+or via <strong>DataLinq</strong> (with parameters) is recommended.</p>
+<p>Placeholders in the where condition must <strong>always be enclosed in single quotes</strong> (<code class="docutils literal notranslate"><span class="pre">'{{SYSTEM}}'</span></code>),
+otherwise input can alter the condition (SQL injection).</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 8.26.4903: </span>Values for placeholders may only contain letters, digits, spaces and the characters <code class="docutils literal notranslate"><span class="pre">_</span> <span class="pre">.</span> <span class="pre">,</span> <span class="pre">%</span> <span class="pre">/</span> <span class="pre">#</span> <span class="pre">-</span></code>,
+the character sequence <code class="docutils literal notranslate"><span class="pre">--</span></code> is not allowed. Stored values with other characters
+(e.g. brackets, <code class="docutils literal notranslate"><span class="pre">:</span></code>, <code class="docutils literal notranslate"><span class="pre">;</span></code>, <code class="docutils literal notranslate"><span class="pre">&#64;</span></code>) cause an error when the dependent list is filled.</p>
+</div>
+</div>
 </section>
 <hr class="docutils" />
 <section id="further-placeholder-options">

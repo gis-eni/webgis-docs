@@ -206,6 +206,18 @@ Liste von einer <strong>anderen Auswahlliste abhängig</strong> ist.</p>
 Ändert sich dort die Auswahl, wird auch die abhängige Auswahlliste <strong>automatisch aktualisiert</strong>.
 Die Abhängigkeit ergibt sich durch den Platzhalter:</p>
 <p><code class="docutils literal notranslate"><span class="pre">WHERE</span> <span class="pre">...</span> <span class="pre">=</span> <span class="pre">'{{SYSTEM}}'</span></code></p>
+<div class="admonition warning" id="cms-editing-domains-db-security">
+<p class="admonition-title">Warnung</p>
+<p>Auswahllisten direkt aus einer Datenbank gelten als <strong>Legacy</strong>. Empfohlen wird eine Auswahlliste über
+den Dienst oder über <strong>DataLinq</strong> (mit Parametern).</p>
+<p>Platzhalter in der Where-Bedingung müssen <strong>immer in Hochkommas</strong> stehen (<code class="docutils literal notranslate"><span class="pre">'{{SYSTEM}}'</span></code>), sonst
+können Eingaben die Bedingung verändern (SQL-Injection).</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Geändert in Version 8.26.4903: </span>Werte für Platzhalter dürfen nur noch Buchstaben, Ziffern, Leerzeichen und die Zeichen <code class="docutils literal notranslate"><span class="pre">_</span> <span class="pre">.</span> <span class="pre">,</span> <span class="pre">%</span> <span class="pre">/</span> <span class="pre">#</span> <span class="pre">-</span></code>
+enthalten, die Zeichenfolge <code class="docutils literal notranslate"><span class="pre">--</span></code> ist nicht erlaubt. Gespeicherte Werte mit anderen Zeichen
+(z.B. Klammern, <code class="docutils literal notranslate"><span class="pre">:</span></code>, <code class="docutils literal notranslate"><span class="pre">;</span></code>, <code class="docutils literal notranslate"><span class="pre">&#64;</span></code>) führen beim Befüllen der abhängigen Liste zu einem Fehler.</p>
+</div>
+</div>
 </section>
 <hr class="docutils" />
 <section id="weitere-platzhalter-moglichkeiten">

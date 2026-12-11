@@ -654,6 +654,20 @@ one with a height of 19 mm for the Energie Steiermark logo, and another with 24 
 <img alt="../../../_images/image_12.png" src="../../../_images/image_12.png" />
 <p>Database texts can thus be made dependent on an object located on the map.</p>
 </section>
+<section id="placeholders-in-sql-queries">
+<span id="print-layout-sql-placeholders"></span><h3>Placeholders in SQL queries<a class="headerlink" href="#placeholders-in-sql-queries" title="Link to this heading">¶</a></h3>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 8.26.4903: </span>User values are passed to SQL queries as parameters instead of being inserted as text (protection against SQL injection).</p>
+</div>
+<p>In the SQL queries of <cite>&lt;dbtext&gt;</cite> (attribute <cite>sql</cite>) and <cite>&lt;constraint&gt;</cite> (attribute <cite>value</cite> with <cite>connectionid</cite>), the placeholders for user values – <cite>[HEADERID]</cite>, <cite>[TITLE]</cite>, <cite>[PURPOSE]</cite>, <cite>[SECTION]</cite>, <cite>[USER]</cite> and freely defined user texts – are passed as database parameters:</p>
+<ul class="simple">
+<li><p><cite>‘[HEADERID]’</cite> (with quotes) is replaced by a parameter including the quotes.</p></li>
+<li><p><cite>[HEADERID]</cite> (without quotes) is also replaced by a parameter; integer values are passed as numbers.</p></li>
+</ul>
+<p>Existing queries such as <cite>WHERE RoutenID=[HEADERID]</cite> or <cite>WHERE Name=’[TITLE]’</cite> therefore keep working.</p>
+<p>If a placeholder is located <strong>inside</strong> a text literal (e.g. <cite>LIKE ‘%[TITLE]%’</cite>), the query no longer works. Such queries must be changed to a concatenation, e.g. <cite>LIKE ‘%’ || [TITLE] || ‘%’</cite> (SQL Server: <cite>‘%’ + [TITLE] + ‘%’</cite>).</p>
+<p>System-generated values (e.g. <cite>[SCALE]</cite>, <cite>[DATE]</cite>, coordinates) are still inserted as text.</p>
+</section>
 </section>
 <section id="constraints">
 <h2>Constraints<a class="headerlink" href="#constraints" title="Link to this heading">¶</a></h2>
@@ -818,6 +832,7 @@ one with a height of 19 mm for the Energie Steiermark logo, and another with 24 
 <li><a class="reference internal" href="#overview-windows">Overview Windows</a></li>
 <li><a class="reference internal" href="#database-connection">Database Connection</a><ul>
 <li><a class="reference internal" href="#headerid">[HEADERID]</a></li>
+<li><a class="reference internal" href="#placeholders-in-sql-queries">Placeholders in SQL queries</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#constraints">Constraints</a></li>

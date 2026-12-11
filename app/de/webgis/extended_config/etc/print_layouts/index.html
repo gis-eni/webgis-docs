@@ -655,6 +655,20 @@ Eines mit einer Höhe von 19 mm für das Energie-Steiermark-Logo und ein weitere
 <img alt="../../../_images/image_12.png" src="../../../_images/image_12.png" />
 <p>Datenbanktexte können somit von einem in der Karte befindlichen Objekt abhängig gemacht werden.</p>
 </section>
+<section id="platzhalter-in-sql-abfragen">
+<span id="print-layout-sql-placeholders"></span><h3>Platzhalter in SQL-Abfragen<a class="headerlink" href="#platzhalter-in-sql-abfragen" title="Link to this heading">¶</a></h3>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Geändert in Version 8.26.4903: </span>Benutzerwerte werden in SQL-Abfragen als Parameter übergeben und nicht mehr als Text eingesetzt (Schutz vor SQL-Injection).</p>
+</div>
+<p>In den SQL-Abfragen von <cite>&lt;dbtext&gt;</cite> (Attribut <cite>sql</cite>) und <cite>&lt;constraint&gt;</cite> (Attribut <cite>value</cite> mit <cite>connectionid</cite>) werden die Platzhalter für Benutzerwerte – <cite>[HEADERID]</cite>, <cite>[TITLE]</cite>, <cite>[PURPOSE]</cite>, <cite>[SECTION]</cite>, <cite>[USER]</cite> sowie frei definierte Benutzertexte – als Datenbank-Parameter übergeben:</p>
+<ul class="simple">
+<li><p><cite>‚[HEADERID]‘</cite> (mit Hochkommas) wird inklusive der Hochkommas durch einen Parameter ersetzt.</p></li>
+<li><p><cite>[HEADERID]</cite> (ohne Hochkommas) wird ebenfalls durch einen Parameter ersetzt; ganzzahlige Werte werden dabei als Zahl übergeben.</p></li>
+</ul>
+<p>Bestehende Abfragen wie <cite>WHERE RoutenID=[HEADERID]</cite> oder <cite>WHERE Name=‘[TITLE]‘</cite> funktionieren daher unverändert.</p>
+<p>Steht ein Platzhalter <strong>innerhalb</strong> eines Textliterals (z. B. <cite>LIKE ‚%[TITLE]%‘</cite>), funktioniert die Abfrage nicht mehr. Solche Abfragen müssen auf eine Verkettung umgestellt werden, z. B. <cite>LIKE ‚%‘ || [TITLE] || ‚%‘</cite> (SQL Server: <cite>‚%‘ + [TITLE] + ‚%‘</cite>).</p>
+<p>Vom System erzeugte Werte (z. B. <cite>[SCALE]</cite>, <cite>[DATE]</cite>, Koordinaten) werden weiterhin als Text eingesetzt.</p>
+</section>
 </section>
 <section id="bedingungen-constraints">
 <h2>Bedingungen (Constraints)<a class="headerlink" href="#bedingungen-constraints" title="Link to this heading">¶</a></h2>
@@ -819,6 +833,7 @@ Eines mit einer Höhe von 19 mm für das Energie-Steiermark-Logo und ein weitere
 <li><a class="reference internal" href="#ubersichtsfenster">Übersichtsfenster</a></li>
 <li><a class="reference internal" href="#datenbankanbindung">Datenbankanbindung</a><ul>
 <li><a class="reference internal" href="#headerid">[HEADERID]</a></li>
+<li><a class="reference internal" href="#platzhalter-in-sql-abfragen">Platzhalter in SQL-Abfragen</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#bedingungen-constraints">Bedingungen (Constraints)</a></li>
