@@ -41,6 +41,20 @@ The dependency arises from the placeholder:
 
 ``WHERE ... = '{{SYSTEM}}'``
 
+.. _cms-editing-domains-db-security:
+
+.. warning::
+    Lookup lists directly from a database are considered **legacy**. A lookup list via the service
+    or via **DataLinq** (with parameters) is recommended.
+
+    Placeholders in the where condition must **always be enclosed in single quotes** (``'{{SYSTEM}}'``),
+    otherwise input can alter the condition (SQL injection).
+
+    .. versionchanged:: 8.26.4903
+        Values for placeholders may only contain letters, digits, spaces and the characters ``_ . , % / # -``,
+        the character sequence ``--`` is not allowed. Stored values with other characters
+        (e.g. brackets, ``:``, ``;``, ``@``) cause an error when the dependent list is filled.
+
 ==================
 
 Further Placeholder Options

@@ -164,6 +164,22 @@ Verwendet man den *MapServer* zur Abfrage (ConnectionString = ``#``), gibt man h
 
 Als Platzhalter können die Namen der Suchbegriffe eingegeben werden (z.B. ``{{kg}}``, Wildcards nicht vergessen).
 
+.. _cms-queries-lookup-security:
+
+.. warning::
+    Direkte Datenbank-Abfragen (*ConnectionString* zu einer Datenbank) für Auswahllisten gelten als **Legacy**.
+    Empfohlen wird, die Werte direkt über den *MapServer* abzufragen (ConnectionString ``#``, Distinct-Abfrage)
+    oder **DataLinq** als Quelle zu verwenden und dort mit Parametern zu arbeiten.
+
+    Werden Datenbank-Abfragen weiterhin verwendet, müssen Platzhalter **immer in Hochkommas** stehen
+    (z.B. ``KG='{{kg}}'``, nicht ``KG={{kg}}``). Ohne Hochkommas können Benutzereingaben die Bedingung
+    verändern (SQL-Injection).
+
+    .. versionchanged:: 8.26.4903
+        Eingaben für Platzhalter dürfen nur noch Buchstaben, Ziffern, Leerzeichen und die Zeichen ``_ . , % / # -``
+        enthalten, die Zeichenfolge ``--`` ist nicht erlaubt. Zusätzliche Zeichen können pro Suchfeld über
+        die *SqlInjectionWhiteList* freigegeben werden.
+
 Für unser Beispiel könnten die *SqlStatements* wie folgt aussehen:
 
 **KG**
